@@ -15,13 +15,15 @@ personas intérpretes: el botón «Pedir intérprete» está en todas las pantal
 
 **Sitio del proyecto, con video de 90 s:** https://pyautosolutions.github.io/nepantla/
 
+*English summary:* [`README.en.md`](README.en.md)
+
 ![Seis pantallas de Nepantla sin internet: los escenarios, los síntomas por grupos, los pies de cerca con «¿Cómo se siente ahí?», la escala de dolor, el resumen con las señales de alarma y la tarjeta de salida.](docs/pantallas.jpg)
 
 ## Estado actual, sin adornos
 
 | | |
 |---|---|
-| Software | Completo y probado (174 pruebas automáticas) |
+| Software | Completo y probado (175 pruebas automáticas) |
 | Demo en vivo | https://pyautosolutions.github.io/nepantla/demo/ (sin servidor) y https://nepantla-demo-production.up.railway.app (con servidor), solo audio de prueba |
 | Lighthouse (móvil) | Versión del 29 nov, en PageSpeed Insights: rendimiento 99 · accesibilidad 96 · buenas prácticas 100 · SEO 60 (`noindex` a propósito) |
 | Paquetes de lenguas reales | **Ninguno todavía** |
@@ -116,7 +118,7 @@ Cómo se organiza todo eso: `docs/GOVERNANCE.md`.
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q                    # servidor: 146 pruebas
+python -m pytest -q                    # servidor: 147 pruebas
 node --test tests_js/core.test.mjs     # lógica de la app: 13 pruebas
 
 playwright install chromium            # solo la primera vez
@@ -238,6 +240,9 @@ Detalle y cómo comprobarlo: `docs/PRIVACY.md`.
 
 ## Licencias
 
-Código: MIT. Pictogramas originales y frases en español: CC BY 4.0. Pictogramas a color: MIT (Microsoft). Imágenes del cuerpo: CC0. **Las voces no
-están cubiertas por estas licencias**: cada paquete lleva la que eligió su
-comunidad.
+Código: MIT. Frases en español y dibujos de Nepantla: CC BY 4.0 (con
+ilustraciones modificadas de Servier Medical Art, CC BY 3.0, y DBCLS TogoTV,
+CC BY 4.0). Iconos de la interfaz: MIT (Fluent UI System Icons, Microsoft).
+Imágenes del cuerpo: CC0. **Las voces no están cubiertas por estas
+licencias**: cada paquete lleva la que eligió su comunidad. Detalle en
+`docs/ATTRIBUTIONS.md`.

@@ -190,7 +190,9 @@ function drawRibbons() {
   if (!audio.canPlayOpus()) {
     // Mejor decirlo claro que dejar que un botón de audio no haga nada.
     ribbons.append(
-      h("div", { class: "cinta sin-red no-imprimir", role: "alert" }, icon("aviso"), h("span", null, "Este navegador no puede reproducir los audios. Use Chrome o Firefox actualizados.")),
+      // En iPhone todos los navegadores usan el motor de Safari, que lee Opus
+      // dentro de Ogg desde iOS 18.4: ahí lo que sirve es actualizar.
+      h("div", { class: "cinta sin-red no-imprimir", role: "alert" }, icon("aviso"), h("span", null, "Este navegador no puede reproducir los audios. En iPhone, actualice a iOS 18.4 o más nuevo; en otros teléfonos, use Chrome o Firefox actualizados.")),
     );
   }
   if (!app.online) {

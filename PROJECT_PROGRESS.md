@@ -447,7 +447,19 @@ diagnóstico.
 - Railway: la prueba gratis termina a los 30 días (cuenta del 4 nov) o al
   gastar 5 dólares. Para que el demo con servidor siga, hay que pasar al
   plan Free (gratis). Lo decide Gabriel.
-- Pruebas: 146 del backend, 13 de JS y 15 de punta a punta, todas pasan.
+- Subido por Gabriel el 30 nov a las 00:11 (commit `85faf32`); Railway y
+  GitHub Pages ya lo muestran.
+- Después, el 30 nov:
+  - El aviso de «este navegador no puede reproducir los audios» ahora dice
+    qué hacer en iPhone (actualizar a iOS 18.4 o más nuevo, que es cuando
+    Safari empezó a leer Opus dentro de Ogg); antes recomendaba Chrome o
+    Firefox, que en iPhone usan el mismo motor de Safari.
+  - El demo de GitHub Pages ya lleva la misma política de seguridad (CSP)
+    que el servidor, como etiqueta `meta` (Pages no deja poner
+    encabezados). Una prueba nueva cuida que las dos sean iguales; el demo
+    estático se recorrió completo sin una sola violación ni error.
+  - Resumen en inglés: `README.en.md`, enlazado desde el README y el sitio.
+- Pruebas: 147 del backend, 13 de JS y 15 de punta a punta, todas pasan.
 
 ### Lo que necesita a una persona
 

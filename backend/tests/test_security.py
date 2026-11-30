@@ -107,6 +107,19 @@ def test_el_frontend_no_carga_nada_de_otros_servidores():
     assert checked >= 5
 
 
+def test_la_misma_csp_viaja_en_el_html_para_el_demo_sin_servidor():
+    """GitHub Pages no deja poner cabeceras: el demo estático lleva la CSP en
+    una etiqueta meta. Debe ser la del servidor, menos frame-ancestors (que
+    los navegadores ignoran en meta)."""
+    from backend.security import CSP
+
+    html = (FRONTEND / "index.html").read_text(encoding="utf-8")
+    found = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]+)">', html)
+    assert found, "falta la CSP en index.html"
+    expected = [d for d in CSP.split("; ") if not d.startswith("frame-ancestors")]
+    assert found.group(1).split("; ") == expected
+
+
 def test_el_html_no_tiene_scripts_ni_estilos_en_linea():
     """La política CSP los bloquearía; mejor que ni existan."""
     html = (FRONTEND / "index.html").read_text(encoding="utf-8")

@@ -434,7 +434,7 @@ export function viewPrivacy() {
         "El resumen y la tarjeta se muestran, se copian o se imprimen aquí mismo. Nunca se envían.",
         "No hay cuentas, cookies de seguimiento ni analítica de terceros. La app no carga nada de otros servidores.",
         "Lo único que sale del teléfono son conteos sueltos: «tal día, tal paquete, tal evento». Sin hora, sin IP guardada, sin dispositivo.",
-        "La empresa que hospeda el servidor (hoy, Railway) anota en sus registros técnicos la IP y el navegador de cada conexión. Nepantla no guarda esos datos.",
+        "Quien hospeda la app (hoy, Railway o GitHub Pages) anota en sus registros técnicos la IP de cada conexión; Railway, también el navegador. Nepantla no guarda esos datos.",
         "Un reporte de audio incorrecto lleva solo el paquete, la frase y un motivo de una lista.",
         "No usa inteligencia artificial generativa ni reconocimiento de voz. El micrófono solo se usa en el estudio, cuando un hablante graba con su consentimiento.",
       ]),

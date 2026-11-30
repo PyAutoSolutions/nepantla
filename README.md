@@ -23,7 +23,7 @@ personas intérpretes: el botón «Pedir intérprete» está en todas las pantal
 |---|---|
 | Software | Completo y probado (174 pruebas automáticas) |
 | Demo en vivo | https://pyautosolutions.github.io/nepantla/demo/ (sin servidor) y https://nepantla-demo-production.up.railway.app (con servidor), solo audio de prueba |
-| Lighthouse (móvil) | Versión del 29 nov (Lighthouse 12, local): rendimiento 96 · accesibilidad 96 · buenas prácticas 100. Antes, en PageSpeed: 99 · 96 · 100 · SEO 60 |
+| Lighthouse (móvil) | Versión del 29 nov, en PageSpeed Insights: rendimiento 99 · accesibilidad 96 · buenas prácticas 100 · SEO 60 (`noindex` a propósito) |
 | Paquetes de lenguas reales | **Ninguno todavía** |
 | Frases, síntomas y señales de alarma | Borrador **sin revisión clínica** |
 | ¿Se puede usar con pacientes? | **No todavía.** Ver `docs/PENDIENTES.md` |
@@ -199,8 +199,12 @@ desplegar solo en cada `push` a `main`.
 - Sin `NEPANTLA_ADMIN_TOKEN`, el estudio de grabación queda apagado (así debe
   estar un demo público). Cuando quieras usarlo, agrega esa variable con un
   secreto largo que solo tú conozcas.
-- Antes de un uso real: revisa qué guardan los registros de Railway (IP,
-  hora). Eso queda fuera del código; ver `docs/PRIVACY.md`.
+- Antes de un uso real: los registros de Railway guardan IP y navegador de
+  cada petición y no se pueden apagar. Eso queda fuera del código; ver
+  `docs/PRIVACY.md`.
+- La prueba gratis de Railway dura 30 días o 5 dólares. Al terminar, el
+  servicio se apaga hasta pasar al plan Free (gratis, sin tarjeta, en
+  https://railway.com/workspace/plans) y volver a desplegar.
 
 Un demo público debe verse siempre como demo. No quites la cinta amarilla ni
 presentes los tonos de prueba como si fueran una lengua.
@@ -220,7 +224,7 @@ Detalle y cómo comprobarlo: `docs/PRIVACY.md`.
 - **Teléfonos que no se conectan.** Una voz retirada se borra de cada teléfono en su siguiente conexión. Uno que nunca vuelve a conectarse conserva lo que tenía.
 - **Peso de la primera descarga.** La app completa, con sus 297 dibujos a color (unos 2.3 MB), pesa unos 3 MB y se guarda la primera vez para el modo avión. Después no se vuelve a bajar, salvo lo que cambie.
 - **Las preguntas nuevas no tienen voz todavía.** Las 19 frases de síntomas y antecedentes necesitan sus grabaciones en cada lengua, igual que las demás; los paquetes de prueba ya traen un tono para cada una.
-- **Lighthouse y lectores de pantalla.** Lighthouse 13.6.0 (PageSpeed Insights, móvil) sobre el demo del 16 de noviembre: rendimiento 99, accesibilidad 96, buenas prácticas 100 y SEO 60. La versión del 29 de noviembre, con los dibujos a color, dio en Lighthouse 12 local (móvil simulado) rendimiento 96, accesibilidad 96 y buenas prácticas 100; falta medirla en PageSpeed ya desplegada. El SEO bajo es a propósito: la página pide no aparecer en buscadores (`noindex`) porque es una demostración. La accesibilidad pierde puntos porque la barra fija de «Emergencia» y «Pedir intérprete» tapa los últimos enlaces del inicio en teléfonos chicos hasta que se desplaza la pantalla; se decidió dejarla así (razones en `PROJECT_PROGRESS.md`). Falta recorrer la app con TalkBack en un Android real.
+- **Lighthouse y lectores de pantalla.** Lighthouse 13.6.0 (PageSpeed Insights, móvil) sobre el demo con la versión del 29 de noviembre, ya con los dibujos a color: rendimiento 99, accesibilidad 96, buenas prácticas 100 y SEO 60 (el demo del 16 de noviembre había dado lo mismo). El SEO bajo es a propósito: la página pide no aparecer en buscadores (`noindex`) porque es una demostración. La accesibilidad pierde puntos porque la barra fija de «Emergencia» y «Pedir intérprete» tapa los últimos enlaces del inicio en teléfonos chicos hasta que se desplaza la pantalla; se decidió dejarla así (razones en `PROJECT_PROGRESS.md`). La revisión automática con axe-core 4.14.1 (WCAG 2.2 A y AA, más buenas prácticas) no encuentra fallas en 25 pantallas y estados de la app (30 nov). Falta recorrer la app con TalkBack en un Android real.
 
 ## Documentos
 

@@ -850,6 +850,14 @@ main:focus {
   cursor: not-allowed;
 }
 
+/* Los iconos a color no siguen a `color`: sin esto, una bocina sin audio se
+   ve casi igual que una que sí suena. Apagada = gris y tenue. */
+.btn-audio[disabled] .ic,
+.redondo[disabled] .ic {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
 .btn-audio.sonando::after {
   content: "";
   position: absolute;
@@ -1998,7 +2006,7 @@ details summary {
   justify-content: space-between;
   margin-top: -4px;
   padding: 0 6px;
-  color: var(--gris);
+  color: var(--linea); /* va sobre el azul del paciente: contraste 8.6:1 */
   font-size: var(--t-menor);
   font-weight: 700;
 }

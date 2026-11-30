@@ -29,13 +29,17 @@ esto se puede inventar.
       sobre software como dispositivo médico, protección de datos personales
       y la Ley Federal de Protección del Patrimonio Cultural de los Pueblos
       y Comunidades Indígenas y Afromexicanas.
-- [ ] **Registros del proveedor de hospedaje**: confirmar qué guarda Railway
-      (IP, hora) y por cuánto tiempo; desactivarlo o acortarlo si se puede.
+- [ ] **Registros del proveedor de hospedaje**: ya se sabe qué guarda
+      Railway (IP, navegador, ruta, hora) y cuánto se puede consultar (3 a
+      90 días según el plan), y que no se puede apagar; falta preguntarle
+      cuándo se borra de verdad (ver `docs/PRIVACY.md`).
 - [ ] **Al menos un idioma** con todas las frases grabadas y con doble
       revisión, publicado por sus guardianes.
 - [ ] **Prueba piloto** con personal de salud y un hablante, con notas.
 - [ ] **Probar en teléfonos reales**: ya funciona en un Android en modo avión
-      (21 nov); faltan un Android de gama baja y un iPhone. Simulado el
+      (21 nov), y la versión del 29 nov también (29 nov, 23:50: abrió sin
+      internet, con los dibujos a color, y sonaron el saludo y la primera
+      frase de Emergencia); faltan un Android de gama baja y un iPhone. Simulado el
       24 nov: con el procesador 6 veces más lento y sin red, el mapa del
       cuerpo abre en 182 ms y responde al toque en unos 90 ms, y en una
       pantalla de 320 px no se sale de la orilla. Safari (iPhone) no se pudo
@@ -52,8 +56,10 @@ esto se puede inventar.
       propósito). La barra fija que tapa los últimos enlaces del inicio se
       queda como está (decisión del 22 nov, `PROJECT_PROGRESS.md`, sección 11).
       La versión del 29 nov dio, en Lighthouse 12 local: 96, 96 y 100.
-- [ ] **Lighthouse otra vez** en PageSpeed Insights cuando la versión del
-      29 nov ya esté desplegada.
+- [x] **Lighthouse otra vez** (29 nov 2026, 23:17, PageSpeed Insights,
+      móvil, Lighthouse 13.6.0) sobre la versión del 29 nov ya desplegada en
+      https://pyautosolutions.github.io/nepantla/demo/: rendimiento 99,
+      accesibilidad 96, buenas prácticas 100, SEO 60 (`noindex` a propósito).
 - [ ] **TalkBack**: recorrer la app con el lector de pantalla de Android.
 
 ## Para la prueba piloto (plantilla de notas)
@@ -80,8 +86,12 @@ Mientras esas notas no existan, no se debe afirmar que la herramienta
 - [x] Demo en Railway: https://nepantla-demo-production.up.railway.app
 - [x] Borrar la llave de despliegue temporal que se usó para subir el código.
 - [ ] **Registros de Railway**: guardan IP y navegador de cada petición.
-      Preguntar el plazo de conservación antes de usar la app con pacientes
+      Preguntar cuándo se borran de verdad antes de usar la app con pacientes
       (ver `docs/PRIVACY.md`).
+- [ ] **Plan de Railway**: la prueba gratis dura 30 días o 5 dólares, lo que
+      pase primero (la cuenta es del 4 nov 2026). Al terminar, el demo con
+      servidor se apaga hasta pasar al plan Free (gratis, sin tarjeta, se
+      duerme cuando nadie lo usa) o a uno de pago. Lo decide Gabriel.
 - [ ] **Copias fuera del volumen**: antes de grabar voces reales, activar
       *Backups* en Railway (cuesta por GB) y exportar cada paquete publicado
       a una computadora de la coordinación.
@@ -89,5 +99,5 @@ Mientras esas notas no existan, no se debe afirmar que la herramienta
       https://pyautosolutions.github.io/nepantla/ y demo sin servidor en
       https://pyautosolutions.github.io/nepantla/demo/, gratis y sin fecha de
       vencimiento.
-- [x] Video demo de 78 s con subtítulos y la cinta de «AUDIO DE PRUEBA»
-      siempre visible (está en el sitio del proyecto).
+- [x] Video demo de 90 s (versión del 29 nov) con subtítulos y la cinta de
+      «AUDIO DE PRUEBA» siempre visible (está en el sitio del proyecto).

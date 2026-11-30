@@ -233,8 +233,12 @@ def test_solo_suenan_frases_con_doble_revision(phone):
     phone.go("#/frase/urgencias/16")
     assert page.locator(".btn-audio").is_disabled()
     assert "sin audio" in page.inner_text(".frase-meta")
+    # La bocina apagada se ve apagada: su icono a color queda en gris.
+    gray = "el => getComputedStyle(el).filter"
+    assert "grayscale(1)" in page.locator(".btn-audio .ic").evaluate(gray)
     phone.go("#/frase/urgencias/1")
     assert page.locator(".btn-audio").is_enabled()
+    assert page.locator(".btn-audio .ic").evaluate(gray) == "none"
     # A la variante B le faltan escenarios enteros: la app lo dice y ofrece intérprete.
     phone.go("#/escenario/nino")
     assert "Pida intérprete" in page.inner_text("#contenido")
@@ -355,11 +359,20 @@ AUDIT = """() => {
         const s = getComputedStyle(n);
         return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
     };
-    const name = (n) => (n.getAttribute('aria-label') || n.innerText || '').trim();
+    const text = (n) => (n.innerText ?? n.textContent ?? '').trim(); // los <g> del SVG no tienen innerText
+    const name = (n) => (n.getAttribute('aria-label') || text(n)).trim();
     const controls = [...document.querySelectorAll('a[href], button, [role=button]')].filter(visible);
     const fields = [...document.querySelectorAll('main input, main select, main textarea')].filter(visible);
+    const flat = (t) => t.toLowerCase().replace(/\\s+/g, ' ').trim();
+    // Texto fuera de toda zona (main, header, nav...): el lector no lo ubica.
+    const zones = 'main, header, nav, footer, aside, [role=region], [role=banner], [role=navigation], [role=contentinfo], [role=dialog], dialog, [role=status], [role=alert]';
     return {
         unnamed: controls.filter((n) => !name(n)).map((n) => n.outerHTML.slice(0, 140)),
+        // Si un botón dice algo en pantalla, su nombre accesible lo incluye.
+        nameMismatch: controls.filter((n) => n.getAttribute('aria-label') && text(n)
+            && !flat(n.getAttribute('aria-label')).includes(flat(text(n)))).map((n) => n.outerHTML.slice(0, 140)),
+        outside: [...document.querySelectorAll('#app *')].filter((n) => visible(n) && n.children.length === 0
+            && n.textContent.trim() && !n.closest(zones) && !n.closest('.saltar')).map((n) => n.textContent.trim().slice(0, 60)),
         unlabeled: fields.filter((n) => !(n.labels && n.labels.length) && !n.getAttribute('aria-label')).map((n) => n.outerHTML.slice(0, 140)),
         headings: document.querySelectorAll('main h1').length,
         mains: document.querySelectorAll('main').length,
@@ -380,6 +393,8 @@ def test_accesibilidad_basica_en_todas_las_pantallas(phone):
         page.wait_for_selector("#contenido h1", state="attached")
         report = page.evaluate(AUDIT)
         assert report["unnamed"] == [], f"{screen}: botones o enlaces sin nombre: {report['unnamed']}"
+        assert report["nameMismatch"] == [], f"{screen}: el nombre no incluye lo que se ve: {report['nameMismatch']}"
+        assert report["outside"] == [], f"{screen}: texto fuera de toda zona: {report['outside']}"
         assert report["unlabeled"] == [], f"{screen}: campos sin etiqueta: {report['unlabeled']}"
         assert report["headings"] == 1, f"{screen}: debe haber un solo título principal"
         assert report["mains"] == 1

@@ -316,8 +316,9 @@ export function createBodyMap({ selected = [], onChange = () => {}, detail = nul
     {
       class: "opcion cuerpo-todo",
       type: "button",
+      // Sin aria-label: el nombre es el texto que se ve («Me duele todo el
+      // cuerpo»), así quien usa control por voz lo puede decir tal cual.
       "aria-pressed": chosen.has(WHOLE_BODY) ? "true" : "false",
-      "aria-label": BODY_ZONES[WHOLE_BODY],
       dataset: { zona: WHOLE_BODY },
       onclick: () => toggle(WHOLE_BODY),
     },

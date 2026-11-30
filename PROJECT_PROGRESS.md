@@ -420,7 +420,34 @@ diagnóstico.
 - Sitio (`docs/index.html`), video (90 s), `docs/pantallas.jpg` y documentos
   actualizados.
 - Pruebas: 146 del backend, 13 de JS y 15 de punta a punta, todas pasan.
-  Lighthouse 12 local (móvil simulado): 96 / 96 / 100.
+  Lighthouse 12 local (móvil simulado): 96 / 96 / 100. Ya desplegada, en
+  PageSpeed Insights (29 nov, 23:17, Lighthouse 13.6.0, móvil): 99 / 96 /
+  100 / SEO 60, con FCP 0.8 s, LCP 1.5 s, TBT 0 ms y CLS 0.062.
+
+### 15. Lo que no dependía de nadie más (29 y 30 nov)
+
+- Modo avión con la versión del 29 nov en el Android de Gabriel (video de
+  54 s, 29 nov 23:50): abrió sin internet, se vieron los dibujos a color y
+  sonaron los tonos de prueba del saludo y de la primera frase de Emergencia.
+- PageSpeed Insights ya desplegada: 99 / 96 / 100 / SEO 60.
+- Una bocina sin audio ahora se ve apagada: con los iconos a color, el botón
+  desactivado se veía casi igual que uno activo. El icono va en gris
+  (prueba de punta a punta).
+- Accesibilidad: axe-core 4.14.1 (WCAG 2.2 A y AA, más buenas prácticas) en
+  25 pantallas y estados. Encontró tres cosas y quedaron arregladas: la
+  cinta de avisos quedaba fuera de toda zona (ahora es la zona «Avisos»),
+  «Derecha / Izquierda» bajo el cuerpo tenía contraste 2:1 sobre el azul
+  (ahora 8.6:1) y el botón «Me duele todo el cuerpo» tenía un nombre
+  distinto al texto que se ve. La prueba de accesibilidad de punta a punta
+  ahora revisa esos dos últimos casos en todas las pantallas.
+- Registros del hospedaje: la documentación de Railway dice qué guarda y
+  cuánto se puede consultar (3 a 90 días según el plan) y no describe forma
+  de apagarlo; GitHub Pages guarda la IP de cada visita. `docs/PRIVACY.md`
+  y la pantalla de privacidad ya lo dicen.
+- Railway: la prueba gratis termina a los 30 días (cuenta del 4 nov) o al
+  gastar 5 dólares. Para que el demo con servidor siga, hay que pasar al
+  plan Free (gratis). Lo decide Gabriel.
+- Pruebas: 146 del backend, 13 de JS y 15 de punta a punta, todas pasan.
 
 ### Lo que necesita a una persona
 

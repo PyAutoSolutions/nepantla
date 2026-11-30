@@ -198,6 +198,15 @@ function drawRibbons() {
       h("div", { class: "cinta sin-red no-imprimir", role: "status" }, icon("sin-red"), h("span", null, "Sin internet. Todo sigue funcionando con lo guardado.")),
     );
   }
+  // Con avisos, la franja es una zona con nombre: el lector de pantalla la
+  // encuentra en su lista de zonas. Vacía, no estorba.
+  if (ribbons.children.length) {
+    ribbons.setAttribute("role", "region");
+    ribbons.setAttribute("aria-label", "Avisos");
+  } else {
+    ribbons.removeAttribute("role");
+    ribbons.removeAttribute("aria-label");
+  }
 }
 
 function drawTopBar(view) {

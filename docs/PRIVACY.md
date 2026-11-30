@@ -89,12 +89,20 @@ existe ningún endpoint que las reciba.
 
 - **Registros del proveedor de hospedaje.** Railway guarda un registro por
   cada petición con la IP de origen (`srcIp`), el navegador (`clientUa`),
-  la ruta, la hora y el resultado. Su documentación no dice cuánto tiempo lo
-  conserva ni cómo apagarlo. La app no guarda nada de eso, y la pantalla de
-  privacidad de la app lo avisa. Antes de usar la app con pacientes:
-  preguntar a Railway el plazo de conservación y, si no es aceptable, poner
-  delante un proxy propio que no guarde IP o cambiar de hospedaje. Está en
-  `docs/PENDIENTES.md`.
+  la ruta, la hora y el resultado. Según su documentación (consultada el
+  29 nov 2026, https://docs.railway.com/observability/logs), esos registros
+  se pueden consultar 3 días en el plan Free, 7 en la prueba gratis y en
+  Hobby, 30 en Pro y hasta 90 en Enterprise, y no describe ninguna forma de
+  apagarlos. La misma página dice que al subir de plan vuelven a aparecer
+  registros que ya habían salido de ese plazo: es un plazo de consulta, no
+  de borrado, y no dice cuándo se borran. La demostración sin servidor vive
+  en GitHub Pages, que guarda la IP de cada visita «por seguridad», sin decir
+  por cuánto tiempo
+  (https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages).
+  La app no guarda nada de eso, y la pantalla de privacidad de la app lo
+  avisa. Antes de usar la app con pacientes: preguntar a Railway cuándo se
+  borran de verdad y, si no es aceptable, poner delante un proxy propio que
+  no guarde IP o cambiar de hospedaje. Está en `docs/PENDIENTES.md`.
 - **Copias de seguridad.** La app copia la base de datos una vez al día
   dentro del volumen (`/data/backups`). Si se borra el volumen, esas copias
   se van con él. Railway ofrece copias del volumen en la pestaña *Backups*

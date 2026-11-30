@@ -110,8 +110,19 @@ export function announce(message) {
 /* ---------- Aviso flotante ---------- */
 
 let toastTimer = null;
+/* Un aviso sin tiempo límite espera respuesta, como «Hay una versión nueva».
+   Si otro aviso lo tapa, vuelve cuando ese otro se cierra; solo se va cuando
+   la persona lo responde o lo cierra. En un Android de verdad se perdía tapado
+   por «… guardado» y el teléfono seguía con la versión anterior. */
+let pending = null;
 
 export function toast(message, { action = null, onAction = null, timeout = 5000 } = {}) {
+  const notice = { message, action, onAction, timeout };
+  if (!timeout) pending = notice;
+  showToast(notice);
+}
+
+function showToast(notice) {
   const host = document.getElementById("flotantes");
   if (!host) return;
   clearTimeout(toastTimer);
@@ -119,12 +130,14 @@ export function toast(message, { action = null, onAction = null, timeout = 5000 
   const close = () => {
     clearTimeout(toastTimer);
     clear(host);
+    if (notice === pending) pending = null;
+    else if (pending) showToast(pending);
   };
   const box = h(
     "div",
     { class: "flotante no-imprimir", role: "status" },
-    h("span", null, message),
-    action
+    h("span", null, notice.message),
+    notice.action
       ? h(
           "button",
           {
@@ -132,16 +145,16 @@ export function toast(message, { action = null, onAction = null, timeout = 5000 
             type: "button",
             onclick: () => {
               close();
-              if (onAction) onAction();
+              if (notice.onAction) notice.onAction();
             },
           },
-          action,
+          notice.action,
         )
       : null,
     h("button", { class: "icono-btn", type: "button", "aria-label": "Cerrar aviso", onclick: close }, icon("cerrar")),
   );
   host.append(box);
-  if (timeout) toastTimer = setTimeout(close, timeout);
+  if (notice.timeout) toastTimer = setTimeout(close, notice.timeout);
 }
 
 /* ---------- Diálogo de confirmación ---------- */

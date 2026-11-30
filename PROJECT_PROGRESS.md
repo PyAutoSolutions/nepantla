@@ -477,7 +477,19 @@ diagnóstico.
     con el mismo sentido, a `docs/ATTRIBUTIONS.md`.
   - `CONTRIBUTING.md` (cómo ayudar sin poner datos personales en público),
     `SECURITY.md` (reporte privado de fallas) y `CITATION.cff` (cómo citar).
-- Pruebas: 147 del backend, 13 de JS y 16 de punta a punta, todas pasan.
+- Subido por Gabriel el 30 nov (commit `cbf348b`) y publicado en GitHub como
+  la versión `v2026.11.30`.
+- Prueba en el Android de Gabriel (30 nov, 15:17): sin internet abrieron
+  todas las pantallas que tocó (escenarios, Emergencia, Ajustes, Pedir
+  intérprete) y sonaron el saludo y el aviso al paciente. Pero el teléfono
+  seguía con la versión del 29 nov (`demo-b80fc4c5a1`): el aviso «Hay una
+  versión nueva» salió y lo tapó enseguida el de «… guardado». Con la red de
+  vuelta el aviso salió otra vez, la versión nueva entró y, ya en Chrome,
+  Paquetes de lengua ofreció «Instalar Nepantla».
+- Arreglado: un aviso que espera respuesta vuelve cuando se cierra el que lo
+  tapó, y solo se va cuando la persona lo responde o lo cierra. Prueba de
+  punta a punta nueva.
+- Pruebas: 147 del backend, 13 de JS y 17 de punta a punta, todas pasan.
 
 ### Lo que necesita a una persona
 

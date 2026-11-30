@@ -25,7 +25,7 @@ personas intérpretes: el botón «Pedir intérprete» está en todas las pantal
 
 | | |
 |---|---|
-| Software | Completo y probado (176 pruebas automáticas) |
+| Software | Completo y probado (177 pruebas automáticas) |
 | Demo en vivo | https://pyautosolutions.github.io/nepantla/demo/ (sin servidor) y https://nepantla-demo-production.up.railway.app (con servidor), solo audio de prueba |
 | Lighthouse (móvil) | Versión del 29 nov, en PageSpeed Insights: rendimiento 99 · accesibilidad 96 · buenas prácticas 100 · SEO 60 (`noindex` a propósito) |
 | Paquetes de lenguas reales | **Ninguno todavía** |
@@ -125,7 +125,7 @@ python -m pytest -q                    # servidor: 147 pruebas
 node --test tests_js/core.test.mjs     # lógica de la app: 13 pruebas
 
 playwright install chromium            # solo la primera vez
-python -m pytest e2e -q                # navegador de verdad: 16 pruebas
+python -m pytest e2e -q                # navegador de verdad: 17 pruebas
 ```
 
 Las de navegador incluyen las que pide la especificación: reproducción de

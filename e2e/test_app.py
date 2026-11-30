@@ -470,3 +470,36 @@ def test_instalar_la_app_en_el_telefono(phone):
     phone.open("#/paquetes", page=iphone)
     iphone.locator(".instalar").wait_for()
     assert "menú de compartir" in iphone.inner_text(".instalar")
+
+
+def test_el_aviso_de_version_nueva_no_se_pierde(phone):
+    """En un Android de verdad (30 nov), «Hay una versión nueva» quedó tapado
+    por «… guardado» y el teléfono siguió con la versión anterior. Un aviso que
+    espera respuesta vuelve cuando se cierra el que lo tapó."""
+    page = phone.open()
+    page.evaluate(
+        """async () => {
+            const { toast } = await import(new URL('js/dom.js', document.baseURI).href);
+            window.__toast = toast;
+            window.__actualizar = 0;
+            toast('Hay una versión nueva de Nepantla.', {
+                action: 'Actualizar', timeout: 0, onAction: () => { window.__actualizar += 1; },
+            });
+        }"""
+    )
+    avisos = page.locator("#flotantes .flotante")
+    phone.save_pack(A)  # la app avisa «… guardado» encima
+    assert avisos.count() == 1 and "guardado" in avisos.inner_text()
+    phone.wait_until(
+        lambda: avisos.count() == 1 and "versión nueva" in avisos.inner_text(),
+        message="el aviso de versión nueva no volvió",
+    )
+    # Si el otro aviso se cierra con su X, también vuelve.
+    page.evaluate("() => window.__toast('Hay audios nuevos.', { timeout: 60000 })")
+    page.get_by_role("button", name="Cerrar aviso").click()
+    assert "versión nueva" in avisos.inner_text()
+    # Ya respondido, no regresa.
+    page.get_by_role("button", name="Actualizar").click()
+    assert page.evaluate("window.__actualizar") == 1
+    page.evaluate("() => window.__toast('Otro aviso.', { timeout: 200 })")
+    phone.wait_until(lambda: avisos.count() == 0, message="el aviso ya respondido volvió")

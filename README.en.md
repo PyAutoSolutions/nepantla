@@ -29,7 +29,7 @@ language.
 
 | | |
 |---|---|
-| Software | Complete and tested (176 automated tests) |
+| Software | Complete and tested (177 automated tests) |
 | Lighthouse (mobile, PageSpeed Insights, 29 Nov 2026) | Performance 99 · Accessibility 96 · Best practices 100 · SEO 60 (`noindex` on purpose) |
 | Accessibility (axe-core 4.14.1, WCAG 2.2 A and AA) | No violations on 25 screens and states |
 | Real language packs | **None yet** |

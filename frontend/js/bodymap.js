@@ -1,21 +1,40 @@
 /* Nepantla: mapa corporal con un cuerpo humano realista.
 
    Las imágenes son renders del modelo 3D de MakeHuman (CC0), de mujer y de
-   hombre, de frente, de espalda y la cara de cerca. Las zonas salen del mismo
-   modelo 3D, así que todo el cuerpo queda cubierto: toque donde toque, hay
-   una zona. Cada zona es un botón de verdad: se puede usar con teclado y un
-   lector de pantalla dice su nombre. La zona elegida cambia de color Y recibe
-   una palomita, para no depender solo del color. */
+   hombre: de frente, de espalda, la cara de cerca y, también de cerca, los
+   pies por arriba, las plantas, las palmas y el dorso de las manos. Las zonas
+   salen del mismo modelo 3D, así que todo queda cubierto: toque donde toque,
+   hay una zona. Cada zona es un botón de verdad: se puede usar con teclado y
+   un lector de pantalla dice su nombre. La zona elegida cambia de color Y
+   recibe una palomita, para no depender solo del color.
+
+   Si la frase lo pide (`detail`), al tocar una zona se pregunta cómo se siente
+   el dolor ahí y si es por dentro o por fuera. */
 
 import { BODY_ZONES, zoneLabel } from "./core.js";
 import { CUERPOS } from "./cuerpo-datos.js";
-import { h, s } from "./dom.js";
+import { h, icon, s } from "./dom.js";
 
 const VIEWS = [
   ["frente", "Frente", "Cuerpo de frente"],
   ["espalda", "Espalda", "Cuerpo de espalda"],
   ["cara", "Cara", "La cara de cerca"],
 ];
+const CLOSE_VIEWS = [
+  ["pies", "Pies", "Los pies vistos desde arriba"],
+  ["plantas", "Plantas", "Las plantas de los pies"],
+  ["manos", "Palmas", "Las palmas de las manos"],
+  ["dorso", "Dorso", "El dorso de las manos"],
+];
+const VIEW_TEXT = {
+  frente: "visto de frente",
+  espalda: "visto de espalda",
+  cara: "la cara de cerca",
+  pies: "los pies por arriba",
+  plantas: "las plantas de los pies",
+  manos: "las palmas de las manos",
+  dorso: "el dorso de las manos",
+};
 const BODIES = [
   ["mujer", "Mujer"],
   ["hombre", "Hombre"],
@@ -25,10 +44,14 @@ const WHOLE_BODY = "todo-cuerpo";
 /* Solo en memoria mientras la app está abierta: no se guarda en el teléfono. */
 let lastBody = "mujer";
 
-function viewFor(selected) {
+/** La vista donde aparece la primera zona elegida. */
+function viewFor(selected, body) {
   const zones = selected.filter((id) => id !== WHOLE_BODY);
-  if (zones.length && zones.every((id) => id.startsWith("e-"))) return "espalda";
-  if (zones.length && zones.every((id) => id.startsWith("c-"))) return "cara";
+  if (!zones.length) return "frente";
+  for (const [name] of [...VIEWS, ...CLOSE_VIEWS]) {
+    const data = CUERPOS[body][name];
+    if (data && data.zonas.some(([id]) => id === zones[0])) return name;
+  }
   return "frente";
 }
 
@@ -36,14 +59,19 @@ function thumb(src) {
   return h("img", { class: "cuerpo-mini", src, alt: "", width: 40, height: 52, decoding: "async", draggable: "false" });
 }
 
-/** Crea el mapa. `selected` es la lista de zonas ya elegidas. */
-export function createBodyMap({ selected = [], onChange = () => {} } = {}) {
+/** Crea el mapa. `selected` es la lista de zonas ya elegidas.
+    `detail` (opcional): { data, qualities, depth, values, onDetail, play } */
+export function createBodyMap({ selected = [], onChange = () => {}, detail = null } = {}) {
   const chosen = new Set(selected.filter((id) => id in BODY_ZONES));
-  let view = viewFor([...chosen]);
   let body = lastBody;
+  let view = viewFor([...chosen], body);
+  const details = { ...(detail && detail.values ? detail.values : {}) };
 
   const canvas = h("div", { class: "cuerpo-lienzo" });
+  /* Qué lado es cuál: siempre el del paciente. */
+  const sides = h("div", { class: "cuerpo-lr", "aria-hidden": "true" });
   const chips = h("div", { class: "cuerpo-elegidas", "aria-live": "polite" });
+  const panel = h("div", { class: "zona-detalle", hidden: true });
   const viewButtons = {};
   const bodyButtons = {};
   const groups = new Map();
@@ -54,12 +82,21 @@ export function createBodyMap({ selected = [], onChange = () => {} } = {}) {
   };
 
   function toggle(id) {
-    if (chosen.has(id)) chosen.delete(id);
-    else chosen.add(id);
+    const turningOn = !chosen.has(id);
+    if (turningOn) chosen.add(id);
+    else {
+      chosen.delete(id);
+      if (details[id]) {
+        delete details[id];
+        if (detail) detail.onDetail({ ...details });
+      }
+    }
     const group = groups.get(id);
     if (group) paint(group);
     wholeButton.setAttribute("aria-pressed", chosen.has(WHOLE_BODY) ? "true" : "false");
     changed();
+    if (turningOn && detail) openDetail(id);
+    else if (!turningOn && panel.dataset.zona === id) closeDetail();
   }
 
   function paint(group) {
@@ -76,7 +113,7 @@ export function createBodyMap({ selected = [], onChange = () => {} } = {}) {
 
   function draw() {
     const data = CUERPOS[body][view];
-    const what = view === "cara" ? "Cara vista de cerca" : `Cuerpo de ${body} visto ${view === "frente" ? "de frente" : "de espalda"}`;
+    const what = `Cuerpo de ${body}: ${VIEW_TEXT[view]}`;
     const svg = s("svg", {
       viewBox: `0 0 ${data.w} ${data.h}`,
       role: "group",
@@ -104,6 +141,8 @@ export function createBodyMap({ selected = [], onChange = () => {} } = {}) {
       paint(group);
     }
     canvas.replaceChildren(svg);
+    const [left, right] = view === "espalda" ? ["Izquierda", "Derecha"] : ["Derecha", "Izquierda"];
+    sides.replaceChildren(h("span", null, `← ${left}`), h("span", null, `${right} →`));
     for (const [name, node] of Object.entries(viewButtons)) {
       node.setAttribute("aria-pressed", name === view ? "true" : "false");
       node.querySelector("img").src = CUERPOS[body][name].img;
@@ -112,28 +151,126 @@ export function createBodyMap({ selected = [], onChange = () => {} } = {}) {
     wholeButton.querySelector("img").src = CUERPOS[body].frente.img;
   }
 
-  function drawChips() {
-    chips.replaceChildren(
-      ...[...chosen].map((id) =>
-        h(
-          "button",
-          {
-            class: "chip chip-quitar",
-            type: "button",
-            "aria-label": `Quitar: ${zoneLabel(id)}`,
-            onclick: () => {
-              toggle(id);
-              chips.querySelector("button")?.focus();
-            },
-          },
-          zoneLabel(id),
-          h("span", { "aria-hidden": "true" }, " ×"),
-        ),
-      ),
+  /* ---- cómo se siente en cada zona ---- */
+
+  function detailText(id) {
+    const d = details[id];
+    if (!d || !detail) return "";
+    const parts = [];
+    if (d.q && d.q.length) parts.push(d.q.map((q) => detail.data.options[q].es.split(",")[0]).join(", "));
+    if (d.d) parts.push(detail.data.options[d.d].es.toLowerCase());
+    return parts.join(" · ");
+  }
+
+  function choice(id, pressed, onclick) {
+    const option = detail.data.options[id];
+    return h(
+      "button",
+      { class: "opcion", type: "button", "aria-pressed": pressed ? "true" : "false", "aria-label": option.es, dataset: { valor: id }, onclick },
+      icon(option.pictogram),
+      h("span", { class: "etiqueta-opcion" }, option.es),
     );
   }
 
-  for (const [name, label, longLabel] of VIEWS) {
+  const playable = (phraseId) => Boolean(detail.play) && (!detail.canPlay || detail.canPlay(phraseId));
+
+  function listen(phraseId) {
+    if (!detail.play) return null;
+    return h(
+      "button",
+      {
+        class: "btn-audio btn-audio-chico",
+        type: "button",
+        disabled: !playable(phraseId),
+        "aria-label": "Escuchar la pregunta en la lengua del paciente",
+        onclick: () => detail.play(phraseId),
+      },
+      icon("altavoz"),
+    );
+  }
+
+  function openDetail(id) {
+    const current = details[id] || { q: [], d: null };
+    const save = () => {
+      details[id] = { q: [...current.q], d: current.d };
+      detail.onDetail({ ...details });
+      drawChips();
+    };
+    const qualities = h(
+      "div",
+      { class: "opciones sensaciones" },
+      detail.qualities.map((q) => {
+        const node = choice(q, current.q.includes(q), () => {
+          current.q = current.q.includes(q) ? current.q.filter((x) => x !== q) : [...current.q, q];
+          node.setAttribute("aria-pressed", current.q.includes(q) ? "true" : "false");
+          save();
+        });
+        return node;
+      }),
+    );
+    const depthNodes = detail.depth.map((d) => {
+      const node = choice(d, current.d === d, () => {
+        current.d = current.d === d ? null : d;
+        for (const other of depthNodes) other.setAttribute("aria-pressed", other.dataset.valor === current.d ? "true" : "false");
+        save();
+      });
+      return node;
+    });
+    panel.dataset.zona = id;
+    panel.replaceChildren(
+      h("div", { class: "zona-detalle-titulo" }, h("strong", null, zoneLabel(id))),
+      h("div", { class: "zona-detalle-pregunta" }, listen(detail.phrases.quality), h("span", null, "¿Cómo se siente ahí?")),
+      qualities,
+      h("div", { class: "zona-detalle-pregunta" }, listen(detail.phrases.depth), h("span", null, "¿Por dentro o por fuera?")),
+      h("div", { class: "opciones profundidad" }, depthNodes),
+      h("button", { class: "btn btn-maiz btn-ancho", type: "button", onclick: closeDetail }, icon("ok"), h("span", null, "Listo con esta parte")),
+    );
+    panel.hidden = false;
+    panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (playable(detail.phrases.quality)) detail.play(detail.phrases.quality);
+  }
+
+  function closeDetail() {
+    panel.hidden = true;
+    delete panel.dataset.zona;
+    panel.replaceChildren();
+    canvas.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+
+  function drawChips() {
+    chips.replaceChildren(
+      ...[...chosen].map((id) => {
+        const more = detailText(id);
+        return h(
+          "span",
+          { class: "chip-zona" },
+          detail && id !== WHOLE_BODY
+            ? h(
+                "button",
+                { class: "chip", type: "button", "aria-label": `Cómo se siente: ${zoneLabel(id)}`, onclick: () => openDetail(id) },
+                zoneLabel(id),
+                more ? h("span", { class: "chip-detalle" }, ` — ${more}`) : null,
+              )
+            : h("span", { class: "chip" }, zoneLabel(id)),
+          h(
+            "button",
+            {
+              class: "chip chip-quitar",
+              type: "button",
+              "aria-label": `Quitar: ${zoneLabel(id)}`,
+              onclick: () => {
+                toggle(id);
+                chips.querySelector("button")?.focus();
+              },
+            },
+            h("span", { "aria-hidden": "true" }, "×"),
+          ),
+        );
+      }),
+    );
+  }
+
+  const viewButton = ([name, label, longLabel]) => {
     viewButtons[name] = h(
       "button",
       {
@@ -150,7 +287,10 @@ export function createBodyMap({ selected = [], onChange = () => {} } = {}) {
       thumb(CUERPOS[body][name].img),
       h("span", { class: "etiqueta-opcion" }, label),
     );
-  }
+    return viewButtons[name];
+  };
+  const mainViews = VIEWS.map(viewButton);
+  const closeViews = CLOSE_VIEWS.filter(([name]) => CUERPOS[body][name]).map(viewButton);
   for (const [name, label] of BODIES) {
     bodyButtons[name] = h(
       "button",
@@ -192,13 +332,18 @@ export function createBodyMap({ selected = [], onChange = () => {} } = {}) {
       "div",
       { class: "cuerpo-controles" },
       h("div", { class: "cuerpo-tipo", role: "group", "aria-label": "Cuerpo" }, ...Object.values(bodyButtons)),
-      h("div", { class: "cuerpo-lados", role: "group", "aria-label": "Vista" }, ...Object.values(viewButtons)),
+      h("div", { class: "cuerpo-lados", role: "group", "aria-label": "Vista" }, ...mainViews),
     ),
+    closeViews.length
+      ? h("div", { class: "cuerpo-cerca", role: "group", "aria-label": "De cerca" }, h("span", { class: "cuerpo-cerca-titulo" }, "De cerca:"), ...closeViews)
+      : null,
     canvas,
+    sides,
+    panel,
     wholeButton,
     chips,
   );
   draw();
   drawChips();
-  return { node, getSelected: () => [...chosen] };
+  return { node, getSelected: () => [...chosen], getDetails: () => ({ ...details }) };
 }

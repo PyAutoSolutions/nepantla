@@ -8,10 +8,10 @@ repositorio y está en esta lista.
 | Qué | Autoría | Licencia |
 |-----|---------|----------|
 | Código (backend, frontend, scripts, pruebas) | Autores de Nepantla | MIT (archivo `LICENSE`) |
-| Pictogramas de interfaz y logo (`frontend/icons/pictos.svg`) | Originales de Nepantla | CC BY 4.0 |
-| 56 pictogramas a color (mismo archivo, lista abajo) | Fluent Emoji Flat, Microsoft Corporation | MIT (`frontend/icons/LICENSE-fluent-emoji.txt`) |
+| Iconos de la interfaz (`frontend/icons/pictos.svg`, 38) | 24 de **Fluent UI System Icons (Color)**, Microsoft Corporation; 13 dibujados para Nepantla y el logo | Fluent: MIT (`frontend/icons/LICENSE-fluent-color.txt`). Propios: CC BY 4.0 |
+| Dibujos de contenido (`frontend/img/pictos/`, 297 imágenes a color) | Compuestos para Nepantla con renders propios del cuerpo (MakeHuman), dibujos propios e ilustraciones de **Servier Medical Art**, **DBCLS TogoTV** y autores CC0 (lista abajo) | Lo propio: CC BY 4.0. Cada ilustración de terceros conserva su licencia: CC BY 3.0 (Servier), CC BY 4.0 (DBCLS), CC0 |
 | Imágenes del mapa del cuerpo (`frontend/img/cuerpo/`) | Render propio del modelo 3D de MakeHuman | Modelo: CC0 1.0. Imágenes: CC0 1.0 |
-| Frases en español (`frontend/data/phrases.es.json`) | Originales de Nepantla | CC BY 4.0 |
+| Frases en español y catálogo de síntomas (`frontend/data/phrases.es.json`) | Originales de Nepantla | CC BY 4.0 |
 | Letra Atkinson Hyperlegible | Braille Institute of America, Inc. (2020) | SIL Open Font License 1.1 (`frontend/fonts/OFL.txt`) |
 | Generador de códigos QR (`frontend/vendor/qrcode.js`) | Kazuhiko Arase (2009) | MIT |
 | Audios de prueba (`packs/`) | Generados por `scripts/make_test_packs.py` | CC0 1.0 |
@@ -19,101 +19,107 @@ repositorio y está en esta lista.
 
 La licencia del código **no cubre las voces**. Ver `docs/GOVERNANCE.md`.
 
-## Pictogramas
+Cómo atribuir en una sola línea: «Dibujos de Nepantla (CC BY 4.0), con
+ilustraciones modificadas de Servier Medical Art (CC BY 3.0) y DBCLS TogoTV
+(CC BY 4.0); iconos de Fluent UI System Icons de Microsoft (MIT)».
 
-El archivo `frontend/icons/pictos.svg` tiene 124 pictogramas. Los de la
-interfaz y 15 de contenido son dibujos originales de este proyecto. Desde el
-24 de noviembre de 2026, 56 pictogramas de contenido usan dibujos a color de
-**Fluent Emoji Flat** (ver «Pictogramas a color» más abajo), porque los de línea en
-blanco y negro costaban más trabajo de reconocer.
+## Dibujos de contenido (`frontend/img/pictos/`)
 
-- Licencia de los dibujos originales: **Creative Commons Atribución 4.0 Internacional
-  (CC BY 4.0)**. Cómo atribuir: «Pictogramas de Nepantla, CC BY 4.0».
-- Los originales están hechos en una cuadrícula de 48 x 48 con trazo de color `currentColor`,
-  así heredan el color del texto y se ven bien en claro y en oscuro.
-- El significado nunca depende solo del color: el rojo y el amarillo
-  refuerzan una forma que ya se entiende sin ellos.
+Desde el 29 de noviembre de 2026 todo lo que la app muestra como respuesta,
+síntoma, parte del cuerpo o escenario es una **imagen a color** de 256 × 256
+píxeles (WebP). Ya no hay pictogramas de línea en blanco y negro ni emojis.
+`frontend/js/pictos-datos.js` dice qué nombres son imagen; el resto son iconos
+de la interfaz.
 
-Dos decisiones que conviene conocer antes de modificarlos:
+Cada imagen se arma con `scripts/pictos/componer.py` a partir de una receta de
+`scripts/pictos/dibujos.py` (ver `scripts/pictos/LEEME.md`). Las piezas:
+
+1. **El cuerpo, la cara, las manos y los pies**: renders propios del modelo
+   humano de MakeHuman (CC0 1.0), hechos con Blender por
+   `scripts/pictos/tomas.py`. Hay hombre, mujer, niña, bebé y mujer
+   embarazada. No son fotos de personas reales ni imágenes de IA generativa.
+2. **Lo que se dibuja encima** (dolor, calor, frío, hinchazón, gotas, flechas,
+   relojes, calendarios, caritas de dolor…): dibujos vectoriales propios de
+   `scripts/pictos/capas.py`, CC BY 4.0.
+3. **Ilustraciones médicas de terceros**, tomadas de la colección
+   **bioicons** (https://github.com/duerrsimon/bioicons, commit `30f1dd7`), que
+   guarda cada dibujo en una carpeta con su licencia y su autor. Todas se
+   **modificaron**: se recortaron, se les quitó el fondo, se cambió su tamaño
+   y a veces su color o su saturación, y se combinaron con otras imágenes.
+
+### Servier Medical Art (CC BY 3.0)
+
+Ilustraciones de **Servier Medical Art**, de Servier (https://smart.servier.com),
+con licencia Creative Commons Atribución 3.0 Unported
+(https://creativecommons.org/licenses/by/3.0/). Modificadas. Archivos usados (39):
+
+`ascaris-lumbricoides-female-adult`, `bladder`, `brain-1`, `burger`, `carrying`,
+`conjunctivitis`, `couch-potato`, `cough-2`, `cough-syrup`, `erythrocyte`, `eye`,
+`fork`, `heart`, `herb-jar-3`, `hiv-virus`, `inhaler`, `intestine`, `kidney-1`,
+`liver`, `louse-adult`, `lung`, `musculature-front`, `ointment`, `plate`, `runner`,
+`salad`, `skin-normal`, `skin`, `spoon`, `stomach`, `sugar`, `syringe`,
+`teeth-gum-adult`, `thyroid-cancer-head`, `tumor`, `venous-disease-varicose-veins`,
+`venous-leg-ulcer`, `wine`, `winter`.
+
+### DBCLS TogoTV (CC BY 4.0)
+
+Ilustraciones de **TogoTV**, © 2016 DBCLS TogoTV (https://togotv.dbcls.jp/),
+con licencia Creative Commons Atribución 4.0 Internacional
+(https://creativecommons.org/licenses/by/4.0/). Modificadas (además, a las
+escenas con personas se les subió la saturación del color). Archivos usados (14):
+
+`Anterior_view_of_knee_joint`, `Common_house_spider`, `Dog`, `Examination_Man`,
+`Examination_Woman`, `Genetic_Counseling01`, `Japanese_striped_snake`,
+`counseling01`, `counseling03`, `drip_iv_treatment`, `house_mosquito`,
+`precounseling01`, `taking-blood-sample`, `view_of_thoracic_skelton`.
+
+### Dominio público (CC0 1.0)
+
+De la misma colección, sin obligación de atribuir: `drugs`, `pill_red` y
+`pill_yellow` de Marcel Tisch, y `syringe_with_blood` de «va».
+
+### Dos decisiones que conviene conocer antes de cambiar un dibujo
 
 1. **Las cruces no son rojas.** La cruz roja sobre fondo blanco es un emblema
-   protegido por los Convenios de Ginebra y por la legislación mexicana. En
-   `urgencias`, `hospital` y `regresar` la cruz va en el color de la tinta.
+   protegido por los Convenios de Ginebra y por la legislación mexicana. En los
+   dibujos de hospital la cruz es verde azulado, y la bolsa de sangre de
+   «transfusión» lleva una gota, no una cruz.
 2. **Las caritas de dolor (`cara-0` a `cara-5`) son propias.** No son la
    escala Wong-Baker FACES® ni la Faces Pain Scale Revised, que tienen sus
-   propias condiciones de uso. Son seis dibujos originales que acompañan a
-   los números del 0 al 10.
+   propias condiciones de uso. Son seis dibujos originales que acompañan a los
+   números del 0 al 10.
 
-Lista completa de identificadores. Los que aparecen en la sección «Pictogramas a color» usan el dibujo de Fluent Emoji (MIT); los demás son originales (CC BY 4.0):
+El significado nunca depende solo del color: cada dibujo se entiende por su
+forma, y la app siempre dice el nombre (texto para el personal, audio para el
+paciente y nombre accesible para los lectores de pantalla).
 
-| | | | |
-|---|---|---|---|
-| `logo` | `altavoz` | `pausa` | `detener` |
-| `grabar` | `microfono` | `si` | `no` |
-| `entendi` | `no-entendi` | `emergencia` | `atras` |
-| `adelante` | `inicio` | `descargar` | `borrar` |
-| `info` | `imprimir` | `copiar` | `pantalla` |
-| `repetir` | `bandera` | `ajustes` | `con-red` |
-| `sin-red` | `paquete` | `escudo` | `hoy` |
-| `dias` | `semanas` | `paciente` | `personal` |
-| `qr` | `ok` | `mas` | `menos` |
-| `compartir` | `saludo` | `lista` | `resumen` |
-| `tarjeta` | `doble-revision` | `reloj` | `enlace` |
-| `ojo` | `telefono` | `gente` | `documento` |
-| `urgencias` | `alarma` | `respirar` | `pecho` |
-| `sangre` | `pregunta` | `dolor` | `escala-dolor` |
-| `calendario` | `desmayo` | `convulsion` | `golpe-cabeza` |
-| `dolor-cabeza` | `debilidad` | `vomito` | `fiebre` |
-| `caida` | `animal` | `diabetes` | `presion` |
-| `embarazo` | `meses` | `bebe-movimiento` | `liquido` |
-| `vision` | `oido` | `hinchazon` | `dolor-estomago` |
-| `parto` | `orinar` | `diarrea` | `sangre-excremento` |
-| `consulta` | `nino` | `beber` | `dormido` |
-| `tos` | `cartilla` | `pastilla` | `frasco` |
-| `medicina-hoy` | `planta` | `medicina-mal` | `alergia` |
-| `una-vez` | `dos-veces` | `tres-veces` | `con-comida` |
-| `todos-los-dias` | `no-alcohol` | `explicar` | `duda` |
-| `revisar` | `muestra-sangre` | `inyeccion` | `suero` |
-| `radiografia` | `acuerdo` | `familia` | `decir-no` |
-| `interprete` | `hospital` | `regresar` | `cita` |
-| `herida` | `mareo` | `edad-recien-nacido` | `edad-bebe` |
-| `edad-nino-chico` | `edad-nino-grande` | `cara-0` | `cara-1` |
-| `cara-2` | `cara-3` | `cara-4` | `cara-5` |
+## Iconos de la interfaz (`frontend/icons/pictos.svg`)
 
-Para ver todos juntos: `python scripts/contact_sheet.py pictos.png`.
+Son los botones de la app (escuchar, atrás, inicio, ajustes, emergencia…), a
+color. El archivo lo genera `scripts/iconos/sprite.py`.
 
-Si se agrega un icono de terceros, hay que anotarlo aquí con su autor, su
-licencia y su origen **antes** de usarlo.
+- **Fluent UI System Icons, versión Color**, de Microsoft Corporation
+  (https://github.com/microsoft/fluentui-system-icons), licencia MIT, tomados
+  del paquete `@iconify-json/fluent-color` 1.1.316. El aviso completo está en
+  `frontend/icons/LICENSE-fluent-color.txt`. Se usan: `ajustes`, `aviso`,
+  `bandera`, `cerrar`, `descargar`, `documento`, `doble-revision`, `enlace`,
+  `escudo`, `gente`, `inicio`, `interprete`, `lista`, `mas`, `microfono`, `ok`,
+  `paciente`, `pantalla`, `repetir`, `resumen`, `sin-red`, `tarjeta`, `telefono`
+  y la persona de `personal`.
+- **Dibujados para Nepantla** con el mismo estilo (CC BY 4.0): `adelante`,
+  `altavoz`, `atras`, `borrar`, `copiar`, `detener`, `emergencia`, `grabar`,
+  `imprimir`, `info`, `menos`, `paquete`, `qr`, el estetoscopio de `personal` y
+  el `logo`.
 
-## Pictogramas a color (Fluent Emoji)
+### Antes (hasta el 26 de noviembre de 2026)
 
-Origen: Fluent Emoji Flat de Microsoft Corporation
-(https://github.com/microsoft/fluentui-emoji), tomados del paquete
-`@iconify-json/fluent-emoji-flat` 1.2.6. Licencia MIT; el aviso completo está
-en `frontend/icons/LICENSE-fluent-emoji.txt`. Se combinaron (un dibujo grande
-y, a veces, uno chico en la esquina) con `scripts/pictos/build_pictos.py`. Las
-personas usan el tono de piel medio.
+Las versiones anteriores usaban pictogramas de línea propios y 56 dibujos de
+**Fluent Emoji Flat** de Microsoft (MIT; el aviso sigue en
+`frontend/icons/LICENSE-fluent-emoji.txt` y el programa que los armaba, en
+`scripts/pictos/build_pictos.py`). Ya no se usan.
 
-No se usaron los emoji de hospital ni de ambulancia porque llevan una cruz
-roja: `urgencias`, `hospital` y `regresar` siguen siendo los dibujos
-originales con la cruz en color de tinta.
-
-| | | | |
-|---|---|---|---|
-| `acuerdo` | `alarma` | `alergia` | `animal` |
-| `bebe-movimiento` | `beber` | `calendario` | `cartilla` |
-| `cita` | `con-comida` | `consulta` | `convulsion` |
-| `decir-no` | `desmayo` | `diabetes` | `diarrea` |
-| `dolor` | `dolor-cabeza` | `dormido` | `dos-veces` |
-| `edad-bebe` | `edad-nino-chico` | `edad-nino-grande` | `edad-recien-nacido` |
-| `embarazo` | `explicar` | `familia` | `fiebre` |
-| `golpe-cabeza` | `herida` | `inyeccion` | `liquido` |
-| `mareo` | `medicina-hoy` | `medicina-mal` | `meses` |
-| `muestra-sangre` | `nino` | `no-alcohol` | `oido` |
-| `orinar` | `parto` | `pastilla` | `planta` |
-| `pregunta` | `respirar` | `revisar` | `saludo` |
-| `sangre` | `sangre-excremento` | `todos-los-dias` | `tos` |
-| `tres-veces` | `una-vez` | `vision` | `vomito` |
+Si se agrega un dibujo o icono de terceros, hay que anotarlo aquí con su
+autor, su licencia y su origen **antes** de usarlo.
 
 ## Imágenes del mapa del cuerpo
 
@@ -146,11 +152,12 @@ Los archivos de `packs/pack-prueba-*` son tonos generados por computadora.
 No contienen voz humana ni representan a ninguna lengua, comunidad o
 persona. Se entregan al dominio público (CC0 1.0).
 
-## Fuentes de las frases
+## Fuentes de las frases y del catálogo de síntomas
 
 Las listas oficiales que se consultaron para redactar las frases de embarazo,
-niñez y señales de alarma están en `docs/FUENTES.md`. Las frases son
-redacción propia a partir de esas listas; no copian su texto.
+niñez y señales de alarma, y para ordenar los síntomas (NOM-004 y CIAP-2), están
+en `docs/FUENTES.md`. Las frases y los nombres de los síntomas son redacción
+propia a partir de esas listas; no copian su texto.
 
 ## Dependencias de Python
 

@@ -138,7 +138,10 @@ test("la escala de dolor usa seis caritas para once números", () => {
 
 test("cada zona del cuerpo tiene nombre y el lado es el del paciente", async () => {
   const { CUERPOS } = await import("../frontend/js/cuerpo-datos.js");
-  assert.equal(Object.keys(core.BODY_ZONES).length, 82);
+  // 82 zonas del cuerpo entero + 36 de los pies y las manos de cerca
+  assert.equal(Object.keys(core.BODY_ZONES).length, 118);
+  assert.equal(core.BODY_ZONES["p-talon-der"], "Talón derecho");
+  assert.equal(core.BODY_ZONES["m-pulgar-izq"], "Pulgar de la mano izquierda");
   assert.equal(core.BODY_ZONES["f-brazo-der"], "Brazo derecho");
   assert.equal(core.BODY_ZONES["e-brazo-izq"], "Brazo izquierdo (atrás)");
   assert.equal(core.zoneLabel("e-cadera"), "Cadera y glúteos"); // respuestas de la versión anterior
@@ -157,4 +160,72 @@ test("cada zona del cuerpo tiene nombre y el lado es el del paciente", async () 
     }
   }
   assert.deepEqual([...onMap].sort(), Object.keys(core.BODY_ZONES).sort());
+});
+
+test("los síntomas se ordenan por aparatos y sistemas, con su capítulo de la CIAP-2", () => {
+  const byId = core.indexPhrases(data);
+  const sin001 = byId.get("sin-001");
+  assert.equal(sin001.answer_type, "pictogram");
+  assert.equal(sin001.grouped, true);
+  const value = ["s-tos-larga", "s-fiebre", "s-dolor-pecho"];
+  assert.deepEqual(core.symptomsByGroup(data, value), [
+    ["Todo el cuerpo", ["Fiebre (calentura)"], "A, B, T"],
+    ["Respiración y pecho", ["Tos de más de 2 semanas"], "R"],
+    ["Corazón y circulación", ["Dolor de pecho"], "K"],
+  ]);
+  assert.equal(
+    core.answerText(sin001, { value }, data),
+    "Todo el cuerpo: Fiebre (calentura). Respiración y pecho: Tos de más de 2 semanas. Corazón y circulación: Dolor de pecho",
+  );
+});
+
+test("en cada zona se dice cómo se siente el dolor y si es por dentro o por fuera", () => {
+  const detail = { "p-talon-der": { q: ["q-punzante", "q-ardor"], d: "d-dentro" } };
+  assert.equal(core.zoneDetailText("p-talon-der", detail, data), "Talón derecho: punzante, como piquetes o pinchazos + ardor o quemazón; por dentro");
+  assert.equal(core.zoneDetailText("f-pecho", detail, data), "Centro del pecho");
+  const byId = core.indexPhrases(data);
+  assert.equal(
+    core.answerText(byId.get("sin-002"), { value: ["p-talon-der", "f-pecho"], detail }, data),
+    "Talón derecho: punzante, como piquetes o pinchazos + ardor o quemazón; por dentro. Centro del pecho",
+  );
+  // las dos preguntas del detalle suenan dentro del mapa: no son pasos aparte
+  assert.ok(!core.flowPhrases(data, "sintomas").some((p) => p.embedded));
+});
+
+test("el resumen separa alarmas, datos importantes, lo que hay que confirmar y lo que mencionan las guías", () => {
+  const session = core.newSession();
+  core.recordAnswer(session, "urg-002", { value: "si" });
+  core.recordAnswer(session, "sin-001", { value: ["s-fiebre", "s-mucha-sed", "s-zumbido", "s-boca-chueca"] });
+  core.recordAnswer(session, "nin-003", { value: "no" });
+  core.recordAnswer(session, "nin-004", { value: "no" }); // «no» no es alarma aquí
+  core.recordAnswer(session, "med-006", { value: "si" });
+  core.recordAnswer(session, "med-013", { value: "no", understood: false });
+  core.recordAnswer(session, "con-008", { value: "si" }); // «sí, de acuerdo» no hay que confirmarlo
+  const summary = core.buildSummary({ data, pack: null, session, now: new Date(2026, 10, 29, 20, 0) });
+
+  assert.deepEqual(
+    summary.alarms.map((a) => a.text),
+    ["¿Le duele el pecho? → Sí", "Boca o cara chueca de repente", "¿El niño puede tomar líquidos o tomar pecho? → No"],
+  );
+  assert.deepEqual(summary.alarms[0].sources, ["IMSS Código Infarto"]);
+  assert.deepEqual(summary.alarms[2].sources, ["NOM-031 (niñez)", "OPS/OMS AIEPI (niñez)", "SS Puebla (niñez)"]);
+  assert.deepEqual(summary.important.map((x) => x.text), ["¿Es alérgico a alguna medicina? → Sí"]);
+  assert.deepEqual(summary.confirm.map((x) => x.text), ["¿Entendió cómo tomar su medicina? → No (además marcó «No entendí»)"]);
+  // la sed (diabetes) y el zumbido (solo en el embarazo) se mencionan, no se llaman alarma
+  assert.deepEqual(summary.mentions.map((m) => [m.text, m.sources]), [
+    ["Mucha sed", ["INSP (diabetes)"]],
+    ["Zumbido en los oídos", ["NOM-007 (embarazo)", "IMSS (embarazo)"]],
+  ]);
+  // secciones como una nota clínica: urgencias, síntomas, niño, medicinas, consentimiento
+  assert.deepEqual(summary.sections.map((s) => s.id), ["urgencias", "sintomas", "nino", "medicinas", "consentimiento"]);
+  const symptoms = summary.sections[1].lines[0];
+  assert.equal(symptoms.label, "Síntomas, por aparatos y sistemas");
+  assert.deepEqual(symptoms.items, [
+    "Todo el cuerpo (CIAP-2: A, B, T): Fiebre (calentura), Mucha sed",
+    "Cabeza y nervios (CIAP-2: N): Boca o cara chueca de repente",
+    "Oídos, nariz, boca y garganta (CIAP-2: H, R, D): Zumbido en los oídos",
+  ]);
+  assert.ok(summary.text.includes("SEÑALES DE ALARMA QUE MARCÓ"));
+  assert.ok(summary.text.includes("no es diagnóstico"));
+  assert.ok(!summary.text.toLowerCase().includes("diagnóstico probable"));
 });

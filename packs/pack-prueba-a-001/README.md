@@ -5,7 +5,7 @@ generados por computadora. Existe para poder probar y mostrar Nepantla
 sin usar la voz de nadie.
 
 - Variante de prueba: Tonos agudos (prueba A)
-- Frases con audio: 83
+- Frases con audio: 102
 - Estado: `draft` y `is_test: true`. El servidor solo lo enseña en modo
   demostración (`NEPANTLA_DEV_MODE=1`) y se niega a publicarlo.
 - Revisores y "hablante": nombres de relleno.

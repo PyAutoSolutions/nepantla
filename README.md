@@ -5,26 +5,27 @@
 Es una app web que **funciona sin internet** para que una persona que habla
 una lengua indígena de México y el personal de salud que la atiende se
 entiendan en una consulta. Usa **solo audios grabados y revisados por
-hablantes**, pictogramas, un mapa del cuerpo y una escala de dolor.
+hablantes**, dibujos a color, un mapa del cuerpo con los pies y las manos de
+cerca y una escala de dolor.
 
 **No es** un traductor, ni un chatbot, ni una herramienta de diagnóstico. No
 usa inteligencia artificial generativa ni reconocimiento de voz, no tiene
 cuentas de usuario y no guarda datos de pacientes. No sustituye a las
 personas intérpretes: el botón «Pedir intérprete» está en todas las pantallas.
 
-**Sitio del proyecto, con video de 78 s:** https://pyautosolutions.github.io/nepantla/
+**Sitio del proyecto, con video de 90 s:** https://pyautosolutions.github.io/nepantla/
 
-![Seis pantallas de Nepantla sin internet: inicio, una frase, el mapa del cuerpo, la escala de dolor, el resumen y la tarjeta de salida.](docs/pantallas.jpg)
+![Seis pantallas de Nepantla sin internet: los escenarios, los síntomas por grupos, los pies de cerca con «¿Cómo se siente ahí?», la escala de dolor, el resumen con las señales de alarma y la tarjeta de salida.](docs/pantallas.jpg)
 
 ## Estado actual, sin adornos
 
 | | |
 |---|---|
-| Software | Completo y probado (164 pruebas automáticas) |
+| Software | Completo y probado (174 pruebas automáticas) |
 | Demo en vivo | https://pyautosolutions.github.io/nepantla/demo/ (sin servidor) y https://nepantla-demo-production.up.railway.app (con servidor), solo audio de prueba |
-| Lighthouse (móvil) | Rendimiento 99 · Accesibilidad 96 · Buenas prácticas 100 · SEO 60 |
+| Lighthouse (móvil) | Versión del 29 nov (Lighthouse 12, local): rendimiento 96 · accesibilidad 96 · buenas prácticas 100. Antes, en PageSpeed: 99 · 96 · 100 · SEO 60 |
 | Paquetes de lenguas reales | **Ninguno todavía** |
-| Frases en español | Borrador **sin revisión clínica** |
+| Frases, síntomas y señales de alarma | Borrador **sin revisión clínica** |
 | ¿Se puede usar con pacientes? | **No todavía.** Ver `docs/PENDIENTES.md` |
 
 Los dos paquetes que vienen en `packs/` son **AUDIO DE PRUEBA**: tonos
@@ -81,14 +82,18 @@ retirarla; si el script encuentra un paquete real, se detiene.
 **En la consulta**
 
 - Elegir la variante por audio: suena un saludo en cada una y la persona toca la que entiende.
-- Seis escenarios con 83 frases: urgencias, embarazo, niño enfermo, medicinas, consentimiento y señales de alarma.
+- Ocho escenarios con 102 frases: urgencias, embarazo, niño enfermo, medicinas, consentimiento, señales de alarma, **síntomas y dolor**, y **enfermedades y antecedentes**.
 - Cada frase tiene dos orillas: arriba el español para el personal; abajo el audio y las respuestas para el paciente.
-- Respuestas sin escribir: sí / no / no sabe, pictogramas a color, mapa del cuerpo con un cuerpo humano realista (mujer u hombre; frente, espalda y la cara de cerca; 81 zonas que cubren todo el cuerpo, más «me duele todo el cuerpo»), dolor de 0 a 10 con caritas y «desde cuándo».
+- Respuestas sin escribir, con **297 dibujos a color** (ningún emoji ni dibujo en blanco y negro): sí / no / no sabe, opciones con dibujo, dolor de 0 a 10 con caritas y «desde cuándo».
+- **168 síntomas en 15 grupos**, por aparatos y sistemas (NOM-004 y capítulos de la CIAP-2): primero se toca el grupo y luego los síntomas.
+- Mapa del cuerpo con un cuerpo humano realista (mujer u hombre; frente, espalda, la cara y, **de cerca, los pies por arriba, las plantas, las palmas y el dorso de las manos**): 117 zonas que cubren todo el cuerpo, más «me duele todo el cuerpo».
+- En cada parte que duele, la app pregunta (con audio y dibujos) **cómo se siente** (punzante, ardor, apretado, cólico, toques, hormigueo…) y **si es por dentro o por fuera**.
+- Antecedentes: enfermedades que ya tiene, de su familia, cirugías, transfusiones, hábitos y vacunas.
 - «Entendí» y «No entendí» en cada frase. Si no entiende dos veces, la app propone pedir intérprete.
 - Modo paciente: sin texto obligatorio y con botones de 56 px o más.
 - Modo emergencia: de un toque, cinco preguntas críticas.
-- Resumen en español para el médico, con la leyenda «Comunicación asistida, no es diagnóstico».
-- Tarjeta de salida con pictogramas y código QR.
+- Resumen en español para el médico, ordenado como nota clínica: **señales de alarma primero, con su fuente oficial**, datos importantes (alergias, embarazo…), lo que hay que confirmar con intérprete, cada sección con sus respuestas y los síntomas que mencionan guías de detección. Con la leyenda «Comunicación asistida, no es diagnóstico».
+- Tarjeta de salida con dibujos y código QR.
 
 **En el estudio de grabación** (necesita internet)
 
@@ -111,11 +116,11 @@ Cómo se organiza todo eso: `docs/GOVERNANCE.md`.
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q                    # servidor: 140 pruebas
-node --test tests_js/core.test.mjs     # lógica de la app: 10 pruebas
+python -m pytest -q                    # servidor: 146 pruebas
+node --test tests_js/core.test.mjs     # lógica de la app: 13 pruebas
 
 playwright install chromium            # solo la primera vez
-python -m pytest e2e -q                # navegador de verdad: 14 pruebas
+python -m pytest e2e -q                # navegador de verdad: 15 pruebas
 ```
 
 Las de navegador incluyen las que pide la especificación: reproducción de
@@ -133,12 +138,13 @@ frontend/           La PWA: HTML, CSS y JavaScript sin frameworks
   app.js            Arranque, estado en memoria y navegación
   sw.js             Service worker (modo sin internet)
   js/               core (reglas), store (IndexedDB), net, audio, vistas
-  data/phrases.es.json   Las frases en español
-  icons/pictos.svg  124 pictogramas (56 a color de Fluent Emoji, MIT)
-  img/cuerpo/       mapa del cuerpo: renders del modelo 3D de MakeHuman (CC0)
+  data/phrases.es.json   Las frases en español y el catálogo de síntomas
+  icons/pictos.svg  38 iconos de la interfaz, a color (Fluent UI System Icons, MIT, y propios)
+  img/pictos/       297 dibujos a color (cuerpo 3D propio + Servier Medical Art y DBCLS, CC BY)
+  img/cuerpo/       mapa del cuerpo: renders del modelo 3D de MakeHuman (CC0), con pies y manos de cerca
 packs/              Paquetes de AUDIO DE PRUEBA en el formato abierto
 docs/               Privacidad, gobernanza, atribuciones, formato, fuentes, pendientes
-scripts/            Generar audios de prueba, iconos, la lista del service worker y el demo estático
+scripts/            Audios de prueba, iconos, dibujos (pictos/), cuerpo 3D (cuerpo/), catálogo de síntomas (sintomas/), service worker y demo estático
 e2e/                Pruebas en navegador (Playwright)
 tests_js/           Pruebas de la lógica de la app (node)
 ```
@@ -212,15 +218,17 @@ Detalle y cómo comprobarlo: `docs/PRIVACY.md`.
 - **Formato de audio.** Los audios son Opus dentro de Ogg, que funciona en Chrome y Firefox (el Android de gama baja es el objetivo). Algunos iPhone con versiones antiguas de iOS no lo reproducen; la app lo detecta y avisa. Hay que probarlo en teléfonos reales.
 - **Grabación en iPhone.** El estudio usa `MediaRecorder`; el servidor acepta WebM, MP4, Ogg y WAV y lo convierte todo a Opus. Falta verificarlo en Safari/iOS con un teléfono real.
 - **Teléfonos que no se conectan.** Una voz retirada se borra de cada teléfono en su siguiente conexión. Uno que nunca vuelve a conectarse conserva lo que tenía.
-- **Lighthouse y lectores de pantalla.** Lighthouse 13.6.0 (PageSpeed Insights, móvil) sobre el demo: rendimiento 99, accesibilidad 96, buenas prácticas 100 y SEO 60. El SEO bajo es a propósito: la página pide no aparecer en buscadores (`noindex`) porque es una demostración. La accesibilidad pierde puntos porque la barra fija de «Emergencia» y «Pedir intérprete» tapa los últimos enlaces del inicio en teléfonos chicos hasta que se desplaza la pantalla; se decidió dejarla así (razones en `PROJECT_PROGRESS.md`). Falta recorrer la app con TalkBack en un Android real.
+- **Peso de la primera descarga.** La app completa, con sus 297 dibujos a color (unos 2.3 MB), pesa unos 3 MB y se guarda la primera vez para el modo avión. Después no se vuelve a bajar, salvo lo que cambie.
+- **Las preguntas nuevas no tienen voz todavía.** Las 19 frases de síntomas y antecedentes necesitan sus grabaciones en cada lengua, igual que las demás; los paquetes de prueba ya traen un tono para cada una.
+- **Lighthouse y lectores de pantalla.** Lighthouse 13.6.0 (PageSpeed Insights, móvil) sobre el demo del 16 de noviembre: rendimiento 99, accesibilidad 96, buenas prácticas 100 y SEO 60. La versión del 29 de noviembre, con los dibujos a color, dio en Lighthouse 12 local (móvil simulado) rendimiento 96, accesibilidad 96 y buenas prácticas 100; falta medirla en PageSpeed ya desplegada. El SEO bajo es a propósito: la página pide no aparecer en buscadores (`noindex`) porque es una demostración. La accesibilidad pierde puntos porque la barra fija de «Emergencia» y «Pedir intérprete» tapa los últimos enlaces del inicio en teléfonos chicos hasta que se desplaza la pantalla; se decidió dejarla así (razones en `PROJECT_PROGRESS.md`). Falta recorrer la app con TalkBack en un Android real.
 
 ## Documentos
 
 - `docs/PRIVACY.md`: qué se guarda, dónde y por qué.
 - `docs/GOVERNANCE.md`: hablantes, revisores, guardianes y retiro de voces.
 - `docs/PACK_FORMAT.md`: el formato abierto del paquete de lengua.
-- `docs/ATTRIBUTIONS.md`: licencias de pictogramas, imágenes del cuerpo, letra y bibliotecas.
-- `docs/FUENTES.md`: listas oficiales consultadas para las frases.
+- `docs/ATTRIBUTIONS.md`: licencias de los dibujos, iconos, imágenes del cuerpo, letra y bibliotecas.
+- `docs/FUENTES.md`: listas oficiales consultadas para las frases, los síntomas (NOM-004 y CIAP-2) y las señales de alarma.
 - `docs/PENDIENTES.md`: lo que falta y solo pueden hacer personas.
 - `PROJECT_PROGRESS.md`: bitácora de avance del desarrollo.
 

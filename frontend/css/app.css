@@ -1069,6 +1069,16 @@ main:focus {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Las vistas de cerca son más anchas que altas: ocupan todo el ancho. */
+.cuerpo-lienzo svg[data-vista="pies"],
+.cuerpo-lienzo svg[data-vista="plantas"],
+.cuerpo-lienzo svg[data-vista="manos"],
+.cuerpo-lienzo svg[data-vista="dorso"] {
+  width: 100%;
+  height: auto;
+  max-height: min(64vh, 560px);
+}
+
 .cuerpo-foto {
   pointer-events: none;
 }
@@ -1880,4 +1890,274 @@ details summary {
 .cuerpo-todo .cuerpo-mini {
   border-radius: 8px;
   background: radial-gradient(closest-side, rgb(255 201 60 / 0.9), rgb(255 201 60 / 0.35) 70%, transparent);
+}
+
+/* ---------- Pictogramas que son imágenes (img/pictos) ---------- */
+
+/* Siempre sobre un fondo claro, aunque la opción esté elegida (fondo oscuro). */
+.ic-foto {
+  object-fit: contain;
+  border-radius: 22%;
+  background: radial-gradient(circle at 50% 45%, #ffffff 58%, #eef1f8);
+}
+
+.opcion[aria-pressed="true"] .ic-foto {
+  box-shadow: 0 0 0 3px var(--maiz);
+}
+
+/* ---------- Síntomas por aparatos y sistemas ---------- */
+
+.sintomas-caja {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grupos-sintomas,
+.opciones.sintomas {
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+}
+
+.grupos-sintomas .opcion .ic,
+.opciones.sintomas .opcion .ic {
+  width: 84px;
+  height: 84px;
+}
+
+.opcion .cuenta {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border-radius: 14px;
+  background: var(--anil);
+  color: var(--papel);
+  font-size: 1rem;
+  line-height: 28px;
+}
+
+.grupo-cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.grupo-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--t-media);
+}
+
+.grupo-titulo .ic {
+  width: 48px;
+  height: 48px;
+}
+
+/* ---------- Mapa del cuerpo: vistas de cerca y detalle de cada zona ---------- */
+
+.cuerpo-cerca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cuerpo-cerca-titulo {
+  flex-basis: 100%;
+  font-size: var(--t-menor);
+  font-weight: 700;
+}
+
+.cuerpo-cerca .opcion {
+  flex: 1 1 64px;
+  min-height: 70px;
+  gap: 2px;
+  padding: 4px 2px;
+  border-width: 3px;
+  font-size: var(--t-menor);
+}
+
+.cuerpo-cerca .opcion[aria-pressed="true"]::after {
+  top: 3px;
+  right: 3px;
+  width: 16px;
+  height: 16px;
+}
+
+.cuerpo-cerca .cuerpo-mini {
+  width: 52px;
+  height: 40px;
+}
+
+.cuerpo-lr {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -4px;
+  padding: 0 6px;
+  color: var(--gris);
+  font-size: var(--t-menor);
+  font-weight: 700;
+}
+
+.zona-detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 3px solid var(--maiz);
+  border-radius: var(--radio-m);
+  background: #fffaf0;
+  color: var(--tinta);
+}
+
+.zona-detalle[hidden] {
+  display: none;
+}
+
+.zona-detalle-titulo {
+  font-size: var(--t-media);
+}
+
+.zona-detalle-pregunta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.opciones.sensaciones {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+}
+
+.opciones.profundidad {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.opciones.sensaciones .opcion .ic,
+.opciones.profundidad .opcion .ic {
+  width: 68px;
+  height: 68px;
+}
+
+.btn-audio.btn-audio-chico {
+  width: 56px;
+  height: 56px;
+}
+
+.btn-audio.btn-audio-chico .ic {
+  width: 34px;
+  height: 34px;
+}
+
+.chip-zona {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.chip-zona .chip {
+  background: var(--papel);
+  color: var(--tinta);
+  cursor: pointer;
+  white-space: normal;
+  text-align: left;
+}
+
+.chip-detalle {
+  font-weight: 400;
+}
+
+/* ---------- Resumen ordenado como nota clínica ---------- */
+
+.resumen-caja {
+  padding: 12px 14px;
+  border-left: 6px solid var(--gris);
+  border-radius: var(--radio-s);
+  background: #f4f5f9;
+}
+
+.resumen-caja h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: var(--t-media);
+}
+
+.resumen-caja h2 .ic {
+  width: 32px;
+  height: 32px;
+}
+
+.resumen-caja ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.resumen-caja li + li {
+  margin-top: 4px;
+}
+
+.resumen-caja.alarma {
+  border-left-color: var(--rojo);
+  background: #fdecec;
+}
+
+.resumen-caja.importante {
+  border-left-color: var(--maiz-hondo);
+  background: #fff6dc;
+}
+
+.resumen-caja.confirmar {
+  border-left-color: var(--anil);
+  background: var(--niebla);
+}
+
+.resumen-caja .fuentes {
+  color: var(--gris);
+  font-size: var(--t-menor);
+}
+
+.resumen-seccion h2 {
+  margin: 8px 0 4px;
+  font-size: var(--t-media);
+}
+
+.resumen .pregunta-original {
+  grid-column: 2;
+  color: var(--gris);
+  font-size: var(--t-menor);
+  font-style: italic;
+}
+
+.resumen .dicho.partes {
+  margin: 2px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.resumen .dicho.partes li {
+  display: list-item;
+  padding: 2px 0;
+  border: 0;
+  counter-increment: none;
+}
+
+.resumen .dicho.partes li::before {
+  content: none;
+}
+
+@media print {
+  .resumen-caja {
+    break-inside: avoid;
+  }
+
+  .ic-foto {
+    background: none;
+  }
 }

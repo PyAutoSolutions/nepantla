@@ -4,7 +4,7 @@
   "language": "AUDIO DE PRUEBA (no es una lengua real)",
   "variant": "Tonos graves (prueba B)",
   "community": "Ninguna: es un paquete de demostración",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "draft",
   "license": "CC0 1.0: tonos generados por computadora, sin voz humana",
   "community_label": null,
@@ -19,7 +19,7 @@
       "Revisor de prueba 2"
     ],
     "recorded_by": "Generador de tonos (no es una voz)",
-    "approved_at": "2026-11-13"
+    "approved_at": "2026-11-29"
   },
   "phrases": [
     {
@@ -30,7 +30,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-002",
@@ -40,7 +40,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-003",
@@ -50,7 +50,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-004",
@@ -60,7 +60,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-005",
@@ -70,7 +70,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-006",
@@ -80,7 +80,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-007",
@@ -90,7 +90,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-008",
@@ -100,7 +100,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-009",
@@ -110,7 +110,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-010",
@@ -120,7 +120,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-011",
@@ -130,7 +130,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-012",
@@ -140,7 +140,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-013",
@@ -150,7 +150,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-014",
@@ -160,7 +160,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-015",
@@ -170,7 +170,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-016",
@@ -179,7 +179,7 @@
         "Revisor de prueba 1"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "urg-017",
@@ -188,7 +188,7 @@
         "Revisor de prueba 1"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "emb-001",
@@ -198,7 +198,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     },
     {
       "id": "med-006",
@@ -208,7 +208,7 @@
         "Revisor de prueba 2"
       ],
       "recorded_by": "Generador de tonos (no es una voz)",
-      "approved_at": "2026-11-13"
+      "approved_at": "2026-11-29"
     }
   ]
 }

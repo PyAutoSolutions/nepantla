@@ -453,7 +453,7 @@ export function viewAbout(app) {
       { class: "texto" },
       h("p", null, h("em", null, "Nepantla"), " es una palabra náhuatl: «en medio», el lugar entre dos orillas. Esta app quiere ser ese lugar entre una persona que habla una lengua indígena de México y el personal de salud que la atiende."),
       h("h2", null, "Qué es"),
-      h("p", null, "Una ayuda de comunicación que funciona sin internet. Usa solo audios grabados y revisados por hablantes, pictogramas, un mapa del cuerpo y una escala de dolor."),
+      h("p", null, "Una ayuda de comunicación que funciona sin internet. Usa solo audios grabados y revisados por hablantes, dibujos a color, un mapa del cuerpo con los pies y las manos de cerca y una escala de dolor."),
       h("h2", null, "Qué no es"),
       list("ul", [
         "No es un traductor ni un chatbot.",
@@ -464,15 +464,17 @@ export function viewAbout(app) {
       ]),
       h("h2", null, "Lo que todavía falta"),
       list("ul", [
-        "Las frases en español son un borrador: falta la revisión clínica firmada.",
+        "Las frases en español, los síntomas y las señales de alarma son un borrador: falta la revisión clínica firmada.",
         "Ningún paquete de lengua real está publicado todavía. Hacen falta hablantes, intérpretes certificados y guardianes de cada comunidad.",
         "Falta una revisión legal y una prueba piloto con personal de salud y hablantes. Hasta entonces no se puede decir que «funciona».",
       ]),
       h("h2", null, "Créditos"),
       list("ul", [
         "Voces: de quienes las graban y de su comunidad. Cada paquete muestra sus créditos y su licencia en la ficha.",
-        "Pictogramas de la interfaz: originales de Nepantla, licencia CC BY 4.0. Pictogramas a color: Fluent Emoji de Microsoft (licencia MIT).",
+        "Dibujos: hechos para Nepantla (licencia CC BY 4.0) con el cuerpo 3D de MakeHuman (CC0) e ilustraciones modificadas de Servier Medical Art (CC BY 3.0) y DBCLS TogoTV (CC BY 4.0).",
+        "Iconos de la interfaz: Fluent UI System Icons de Microsoft (licencia MIT) y dibujos propios de Nepantla (CC BY 4.0).",
         "Mapa del cuerpo: render del modelo humano 3D de MakeHuman (licencia CC0). Sin IA generativa.",
+        "Síntomas ordenados por aparatos y sistemas según la NOM-004-SSA3-2012 y la CIAP-2 (OMS y WONCA). Las fuentes de cada señal de alarma se ven en el resumen.",
         "Letra: Atkinson Hyperlegible, del Braille Institute (licencia SIL OFL 1.1).",
         "Código QR: biblioteca de Kazuhiko Arase (licencia MIT).",
       ]),

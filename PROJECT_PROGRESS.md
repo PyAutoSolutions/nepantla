@@ -4,7 +4,8 @@ Este archivo existe para poder retomar el trabajo sin repetir nada si una
 sesión se corta. Se actualiza al cerrar cada bloque. **No sustituye a
 revisar los archivos**: antes de continuar, corre las pruebas de la sección 5.
 
-Última actualización: 24 de noviembre de 2026. **Versión 0.1.0 terminada,
+Última actualización: 29 de noviembre de 2026 (sección 14: dibujos a color,
+síntomas, detalle del dolor y resumen clínico). **Versión 0.1.0 terminada,
 publicada en GitHub y en GitHub Pages, y desplegada en Railway en modo
 demostración. Lo único que falta es trabajo de personas (sección 11).**
 
@@ -36,8 +37,8 @@ cifras de impacto ni permisos de comunidades.
 | # | Bloque | Estado | Evidencia |
 |---|--------|--------|-----------|
 | 1 | Backend FastAPI + SQLite (paquetes, uso, reportes, estudio, retiro, respaldos, cabeceras) | Terminado | `backend/`, 135 pruebas pytest en verde |
-| 2 | Contenido: 83 frases en 6 escenarios, con fuentes oficiales | Terminado (falta revisión clínica humana) | `frontend/data/phrases.es.json` |
-| 3 | 124 pictogramas SVG (56 a color de Fluent Emoji, MIT, desde el 24 nov) | Terminado | `frontend/icons/pictos.svg` |
+| 2 | Contenido: 102 frases en 8 escenarios y 168 síntomas, con fuentes oficiales (desde el 29 nov) | Terminado (falta revisión clínica humana) | `frontend/data/phrases.es.json`, `scripts/sintomas/` |
+| 3 | 297 dibujos a color y 38 iconos de interfaz a color (desde el 29 nov) | Terminado | `frontend/img/pictos/`, `frontend/icons/pictos.svg` |
 | 4 | Paquetes de AUDIO DE PRUEBA (tonos, sin voz) | Terminado | `packs/pack-prueba-a-001`, `packs/pack-prueba-b-001`, `scripts/make_test_packs.py` |
 | 5 | PWA: 12 pantallas de consulta, modo médico/paciente | Terminado | `frontend/app.js`, `frontend/js/views-consult.js`, `views-packs.js` |
 | 6 | Modo sin internet (service worker + IndexedDB + versiones + borrado de retirados) | Terminado | `frontend/sw.js`, `frontend/js/store.js`, `net.js` |
@@ -381,13 +382,54 @@ cambió en el sitio (`docs/index.html`), el video, `docs/pantallas.jpg` y los
 impresos. Pruebas: 140 del backend, 10 de JS y 14 de punta a punta, todas
 pasan.
 
+### 14. Dibujos a color, síntomas, detalle del dolor y resumen clínico (29 nov)
+
+Pedido: quitar todo lo que no tuviera color (dibujos de línea en blanco y
+negro, emojis), poner muchos más síntomas, enfermedades y tipos de dolor,
+marcar la parte exacta (por ejemplo, del pie), cómo se siente y si es por
+dentro o por fuera, y un resumen médico mucho más detallado que no sea
+diagnóstico.
+
+- **297 dibujos a color** (`frontend/img/pictos/`, WebP 256 px): el cuerpo 3D
+  realista de MakeHuman de cerca (hombre, mujer, niña, bebé, embarazada) con
+  dibujos encima, e ilustraciones médicas de Servier Medical Art (CC BY 3.0)
+  y DBCLS TogoTV (CC BY 4.0). Recetas en `scripts/pictos/dibujos.py`. Ya no
+  queda ningún emoji ni dibujo de línea en blanco y negro.
+- **Iconos de la interfaz a color** (`frontend/icons/pictos.svg`, 38):
+  Fluent UI System Icons (Color, MIT) y 13 dibujados con el mismo estilo
+  (`scripts/iconos/sprite.py`).
+- **Síntomas**: 168 en 15 grupos por aparatos y sistemas (NOM-004 y capítulos
+  de la CIAP-2 de la OMS y la WONCA). Es una pregunta de tipo pictograma con
+  `"grouped": true`: los tipos de respuesta siguen siendo los seis de la
+  especificación. Catálogo y fuentes: `scripts/sintomas/catalogo.py`,
+  `docs/FUENTES.md`.
+- **Escenarios nuevos**: «Síntomas y dolor» (11 preguntas más 2 que suenan
+  dentro del mapa) y «Enfermedades y antecedentes» (6). Total: 102 frases en
+  8 escenarios.
+- **Mapa del cuerpo**: vistas de cerca de los pies, las plantas, las palmas y
+  el dorso de las manos, con 36 partes más (117 zonas en total). Al tocar una
+  parte, la app pregunta con audio cómo se siente (12 formas) y si es por
+  dentro o por fuera. Etiquetas «Derecha / Izquierda» bajo cada vista.
+- **Resumen**: ordenado como nota clínica, con señales de alarma arriba (con
+  su fuente), datos importantes, lo que hay que confirmar con intérprete, cada
+  sección con etiquetas de historia clínica y los síntomas que solo
+  mencionan guías de detección. Sigue diciendo «no es diagnóstico».
+- Los paquetes de prueba pasaron a la versión 0.2.0 (102 tonos). El servidor
+  de demostración vuelve a importar un paquete de prueba cuando trae una
+  versión mayor, sin tocar nunca un paquete real.
+- Sitio (`docs/index.html`), video (90 s), `docs/pantallas.jpg` y documentos
+  actualizados.
+- Pruebas: 146 del backend, 13 de JS y 15 de punta a punta, todas pasan.
+  Lighthouse 12 local (móvil simulado): 96 / 96 / 100.
+
 ### Lo que necesita a una persona
 
 1. Probar el demo en un Android de gama baja y en un iPhone, y recorrerlo
    con TalkBack.
-2. La validación humana de `docs/PENDIENTES.md`: revisión clínica de las 83
-   frases, hablantes e intérpretes, acuerdo con una comunidad y sus
-   guardianes, revisión legal, prueba piloto y el audio humano del
+2. La validación humana de `docs/PENDIENTES.md`: revisión clínica de las 102
+   frases, los síntomas y las señales de alarma, hablantes e intérpretes
+   (también para grabar las 19 frases nuevas), acuerdo con una comunidad y
+   sus guardianes, revisión legal, prueba piloto y el audio humano del
    consentimiento.
 
 **Nepantla no está listo para usarse con pacientes** hasta completar el

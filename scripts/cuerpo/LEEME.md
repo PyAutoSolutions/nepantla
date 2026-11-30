@@ -68,3 +68,32 @@ correcto en cada vista.
 
 Que personal de salud y hablantes revisen si las zonas y sus nombres se
 entienden en consulta (ver `docs/PENDIENTES.md`).
+
+## Pies y manos de cerca (29 de noviembre de 2026)
+
+Para marcar la parte exacta, el mapa tiene cuatro vistas más: los pies por
+arriba, las plantas, las palmas y el dorso de las manos. Salen del mismo
+modelo 3D:
+
+- `detalle.py` clasifica cada vértice del pie y de la mano en 18 partes por
+  lado (`detalle_ids.json`: dedo gordo, demás dedos, empeine, tobillo por
+  dentro y por fuera, planta, arco, talón, orilla, cada dedo de la mano, palma,
+  dorso, muñeca…) usando el hueso que lo mueve y hacia dónde mira la piel.
+  Solo deja la parte del cuerpo de esa vista (así nada la tapa) y la
+  renderiza de cada lado, con su imagen de zonas.
+- En un empate entre dos partes gana la misma en los dos lados: el pie
+  derecho y el izquierdo quedan como en un espejo.
+- `detalle_mapa.py` junta el lado derecho y el izquierdo (la derecha del
+  paciente queda a la izquierda de quien mira, como si la persona estuviera de
+  frente), recorta la imagen a la parte del cuerpo y saca los trazos de cada
+  zona.
+- `escena.py` arma la escena (la misma persona, la misma luz) para
+  `detalle.py` y para las fotos de los dibujos (`scripts/pictos/tomas.py`).
+
+```bash
+for s in female male; do
+  MAKEHUMAN_DATA=trabajo/mh/makehuman/data trabajo/bpy/bin/python detalle.py $s trabajo/detalle 64
+  python3 detalle_mapa.py trabajo/detalle $s ../../frontend/img/cuerpo
+done
+python3 make_datos.py trabajo trabajo/detalle   # agrega pies, plantas, manos y dorso
+```

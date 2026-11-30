@@ -5,9 +5,11 @@
 export const GREETING_ID = "greeting";
 
 export const DURATIONS = [
+  { id: "horas", es: "Hace unas horas", icon: "horas" },
   { id: "hoy", es: "Hoy", icon: "hoy" },
   { id: "dias", es: "Hace días", icon: "dias" },
   { id: "semanas", es: "Hace semanas", icon: "semanas" },
+  { id: "meses", es: "Hace meses o más", icon: "meses-tiempo" },
 ];
 
 export const YES_NO = [
@@ -113,6 +115,31 @@ export const BODY_ZONES = {
   "c-cuello-izq": "Cuello, lado izquierdo",
   "todo-cuerpo": "Todo el cuerpo",
 };
+
+/* Vistas de cerca del pie y de la mano: "p-" son los pies y "m-" las manos.
+   Derecha e izquierda son las del paciente. */
+for (const [lado, el, la] of [["der", "derecho", "derecha"], ["izq", "izquierdo", "izquierda"]]) {
+  Object.assign(BODY_ZONES, {
+    [`p-dedo-gordo-${lado}`]: `Dedo gordo del pie ${el}`,
+    [`p-dedos-${lado}`]: `Dedos del pie ${el}`,
+    [`p-empeine-${lado}`]: `Empeine del pie ${el} (arriba)`,
+    [`p-tobillo-dentro-${lado}`]: `Tobillo ${el}, lado de adentro`,
+    [`p-tobillo-fuera-${lado}`]: `Tobillo ${el}, lado de afuera`,
+    [`p-dedos-abajo-${lado}`]: `Dedos del pie ${el}, por abajo`,
+    [`p-planta-${lado}`]: `Planta del pie ${el}, adelante`,
+    [`p-arco-${lado}`]: `Arco del pie ${el} (en medio de la planta)`,
+    [`p-talon-${lado}`]: `Talón ${el}`,
+    [`p-orilla-${lado}`]: `Orilla de afuera del pie ${el}`,
+    [`m-pulgar-${lado}`]: `Pulgar de la mano ${la}`,
+    [`m-indice-${lado}`]: `Dedo índice de la mano ${la}`,
+    [`m-medio-${lado}`]: `Dedo de en medio de la mano ${la}`,
+    [`m-anular-${lado}`]: `Dedo anular de la mano ${la}`,
+    [`m-menique-${lado}`]: `Dedo meñique de la mano ${la}`,
+    [`m-palma-${lado}`]: `Palma de la mano ${la}`,
+    [`m-dorso-${lado}`]: `Dorso de la mano ${la}`,
+    [`m-muneca-${lado}`]: `Muñeca ${la}`,
+  });
+}
 
 /* Nombres de zonas de versiones anteriores del mapa, para leer respuestas viejas. */
 const OLD_BODY_ZONES = {
@@ -235,7 +262,8 @@ export function flowPhrases(data, flowId) {
     const byId = indexPhrases(data);
     return data.emergency.map((id) => byId.get(id)).filter(Boolean);
   }
-  return data.phrases.filter((p) => p.scenario === flowId);
+  // Las frases «embedded» suenan dentro de otra pantalla (el mapa del cuerpo).
+  return data.phrases.filter((p) => p.scenario === flowId && !p.embedded);
 }
 
 export function flowTitle(data, flowId) {
@@ -258,19 +286,59 @@ export function isAnswered(answer) {
   return Array.isArray(v) ? v.length > 0 : v !== null && v !== undefined && v !== "";
 }
 
+/** Etiqueta de una opción de respuesta (síntoma, sensación…). */
+export function optionLabel(data, id) {
+  return data.options && data.options[id] ? data.options[id].es : String(id);
+}
+
+/** Síntomas agrupados por aparato: [[grupo, [etiquetas]], …] en el orden del catálogo. */
+export function symptomsByGroup(data, ids) {
+  const picked = new Set(Array.isArray(ids) ? ids : [ids]);
+  const out = [];
+  for (const group of data.symptom_groups || []) {
+    const labels = group.options.filter((id) => picked.has(id)).map((id) => optionLabel(data, id));
+    if (labels.length) out.push([group.es, labels, group.ciap || ""]);
+  }
+  const known = new Set((data.symptom_groups || []).flatMap((g) => g.options));
+  const others = [...picked].filter((id) => !known.has(id)).map((id) => optionLabel(data, id));
+  if (others.length) out.push(["Otros", others, ""]);
+  return out;
+}
+
+/** ¿Es la pregunta de síntomas agrupados por aparatos y sistemas? */
+function isGrouped(phrase) {
+  return phrase.answer_type === "symptoms" || (phrase.answer_type === "pictogram" && phrase.grouped === true);
+}
+
+/** Una zona del cuerpo con cómo se siente y si es por dentro o por fuera. */
+export function zoneDetailText(id, detail, data) {
+  const d = detail && detail[id];
+  if (!d) return zoneLabel(id);
+  const parts = [];
+  if (Array.isArray(d.q) && d.q.length) parts.push(d.q.map((q) => optionLabel(data, q).toLowerCase()).join(" + "));
+  if (d.d) parts.push(optionLabel(data, d.d).toLowerCase());
+  return parts.length ? `${zoneLabel(id)}: ${parts.join("; ")}` : zoneLabel(id);
+}
+
 /** Texto en español de una respuesta, para el personal de salud. */
 export function answerText(phrase, answer, data) {
   if (!isAnswered(answer)) {
     return phrase.answer_type === "none" ? "Indicación reproducida" : "Sin respuesta";
   }
   const v = answer.value;
+  if (isGrouped(phrase)) {
+    return symptomsByGroup(data, v).map(([group, labels]) => `${group}: ${labels.join(", ")}`).join(". ");
+  }
   switch (phrase.answer_type) {
     case "yes_no":
       return (YES_NO.find((o) => o.id === v) || { es: "Sin respuesta" }).es;
     case "pictogram":
       return (Array.isArray(v) ? v : [v]).map((id) => (data.options[id] ? data.options[id].es : id)).join(", ");
-    case "body_map":
-      return (Array.isArray(v) ? v : [v]).map(zoneLabel).join(", ");
+    case "body_map": {
+      const ids = Array.isArray(v) ? v : [v];
+      const withDetail = answer.detail && ids.some((id) => answer.detail[id]);
+      return withDetail ? ids.map((id) => zoneDetailText(id, answer.detail, data)).join(". ") : ids.map(zoneLabel).join(", ");
+    }
     case "pain_scale":
       return `${Number(v)} de 10`;
     case "duration":
@@ -302,9 +370,121 @@ export function formatDateTime(date) {
 
 export const LEGEND = "Comunicación asistida, no es diagnóstico.";
 
+/** Nombre corto de una fuente («IMSS Código Infarto»). */
+export function sourceShort(data, key) {
+  const s = data.sources && data.sources[key];
+  return s ? s.short || s.title : key;
+}
+
+function sourcesFor(data, phrase, keys) {
+  const scenario = scenarioById(data, phrase ? phrase.scenario : null);
+  const list = Array.isArray(keys) ? keys : (scenario && scenario.sources) || [];
+  return list.map((k) => sourceShort(data, k));
+}
+
+function yesNoText(value) {
+  return (YES_NO.find((o) => o.id === value) || { es: String(value) }).es;
+}
+
+/** Recorre lo que se respondió, en el orden en que se preguntó. */
+function answered(data, session) {
+  const byId = indexPhrases(data);
+  const out = [];
+  for (const id of session.order) {
+    const phrase = byId.get(id);
+    const answer = session.answers[id];
+    if (phrase && isAnswered(answer)) out.push([phrase, answer, Array.isArray(answer.value) ? answer.value : [answer.value]]);
+  }
+  return out;
+}
+
+/** Señales de alarma que la persona marcó: [{ text, sources }].
+    Vienen de dos lados: síntomas que una fuente oficial pone como señal de
+    alarma, y preguntas de sí o no cuya respuesta es de alarma («alarm_if»).
+    Solo ordena lo que la persona tocó: no es diagnóstico. */
+export function alarmSigns({ data, session }) {
+  const out = [];
+  const seen = new Set();
+  for (const [phrase, answer, values] of answered(data, session)) {
+    if (phrase.alarm_if && answer.value === phrase.alarm_if && !seen.has(phrase.id)) {
+      seen.add(phrase.id);
+      out.push({ text: `${phrase.es_text} → ${yesNoText(answer.value)}`, sources: sourcesFor(data, phrase, phrase.alarm_sources) });
+    }
+    for (const value of values) {
+      const option = data.options && data.options[value];
+      if (option && Array.isArray(option.alarm) && option.alarm.length && !seen.has(value)) {
+        seen.add(value);
+        out.push({ text: option.es, sources: option.alarm.map((k) => sourceShort(data, k)) });
+      }
+    }
+  }
+  return out;
+}
+
+/** Síntomas que guías oficiales de DETECCIÓN mencionan (no son alarma):
+    [{ text, sources }]. */
+export function guideMentions({ data, session }) {
+  const out = [];
+  const seen = new Set();
+  for (const [, , values] of answered(data, session)) {
+    for (const value of values) {
+      const option = data.options && data.options[value];
+      if (option && Array.isArray(option.mention) && option.mention.length && !seen.has(value)) {
+        seen.add(value);
+        out.push({ text: option.es, sources: option.mention.map((k) => sourceShort(data, k)) });
+      }
+    }
+  }
+  return out;
+}
+
+/** Datos que el personal debe tener a la vista (alergias, embarazo…). */
+export function importantFacts({ data, session }) {
+  return answered(data, session)
+    .filter(([phrase, answer]) => phrase.important_if && answer.value === phrase.important_if)
+    .map(([phrase, answer]) => ({ text: `${phrase.es_text} → ${yesNoText(answer.value)}` }));
+}
+
+/** Lo que conviene confirmar con intérprete: respuestas marcadas en los
+    datos («confirm_if») y toda frase donde se tocó «No entendí». */
+export function toConfirm({ data, session }) {
+  const byId = indexPhrases(data);
+  const out = [];
+  for (const id of session.order) {
+    const phrase = byId.get(id);
+    const answer = session.answers[id];
+    if (!phrase || !answer) continue;
+    const flagged = phrase.confirm_if && isAnswered(answer) && answer.value === phrase.confirm_if;
+    const lost = answer.understood === false;
+    if (flagged && lost) out.push({ text: `${phrase.es_text} → ${yesNoText(answer.value)} (además marcó «No entendí»)` });
+    else if (flagged) out.push({ text: `${phrase.es_text} → ${yesNoText(answer.value)}` });
+    else if (lost) out.push({ text: `Marcó «No entendí» en: ${phrase.es_text}` });
+  }
+  return out;
+}
+
+/** Partes de una respuesta larga, para verlas una por renglón. */
+function answerItems(phrase, answer, data) {
+  if (!isAnswered(answer)) return [];
+  const v = answer.value;
+  if (isGrouped(phrase)) {
+    return symptomsByGroup(data, v).map(([group, labels, ciap]) => `${group}${ciap ? ` (CIAP-2: ${ciap})` : ""}: ${labels.join(", ")}`);
+  }
+  if (phrase.answer_type === "body_map" && answer.detail) {
+    const ids = Array.isArray(v) ? v : [v];
+    if (ids.some((id) => answer.detail[id])) return ids.map((id) => zoneDetailText(id, answer.detail, data));
+  }
+  return [];
+}
+
+/* Orden de las secciones del resumen, como una nota clínica: urgencia,
+   padecimiento actual, situaciones especiales, antecedentes e indicaciones. */
+const SECTION_ORDER = ["urgencias", "sintomas", "embarazo", "nino", "antecedentes", "medicinas", "consentimiento", "alarma"];
+
 /** Resumen para el médico: preguntas y respuestas en español.
     Solo incluye lo que de verdad pasó en la pantalla: una frase aparece si se
-    respondió, si se marcó "entendí / no entendí" o si se reprodujo. */
+    respondió, si se marcó "entendí / no entendí" o si se reprodujo.
+    Va ordenado como una nota clínica, pero NO es diagnóstico. */
 export function buildSummary({ data, pack, session, now = new Date() }) {
   const byId = indexPhrases(data);
   const lines = [];
@@ -322,9 +502,33 @@ export function buildSummary({ data, pack, session, now = new Date() }) {
     } else if (answer.understood === true) {
       note = "Marcó «Entendí».";
     }
-    lines.push({ id, question: phrase.es_text, answer: answerText(phrase, answer, data), note, alert });
+    lines.push({
+      id,
+      scenario: phrase.scenario,
+      label: phrase.summary_label || phrase.es_text,
+      question: phrase.es_text,
+      answer: answerText(phrase, answer, data),
+      items: answerItems(phrase, answer, data),
+      note,
+      alert,
+    });
   }
 
+  // Secciones: cada escenario con sus frases en el orden del catálogo.
+  const position = new Map(data.phrases.map((p, i) => [p.id, i]));
+  const order = [...SECTION_ORDER, ...data.scenarios.map((s) => s.id).filter((s) => !SECTION_ORDER.includes(s))];
+  const sections = [];
+  for (const scenarioId of order) {
+    const own = lines.filter((l) => l.scenario === scenarioId).sort((a, b) => position.get(a.id) - position.get(b.id));
+    if (!own.length) continue;
+    const scenario = scenarioById(data, scenarioId);
+    sections.push({ id: scenarioId, title: scenario ? scenario.title : scenarioId, lines: own });
+  }
+
+  const alarms = alarmSigns({ data, session });
+  const important = importantFacts({ data, session });
+  const confirm = toConfirm({ data, session });
+  const mentions = guideMentions({ data, session });
   const header = [];
   if (pack) {
     header.push(`Lengua: ${packTitle(pack)} (paquete ${pack.pack_id}, versión ${pack.version})`);
@@ -334,23 +538,35 @@ export function buildSummary({ data, pack, session, now = new Date() }) {
 
   const footer = [
     "Las respuestas se dieron tocando la pantalla después de escuchar audios grabados por hablantes y revisados por dos personas.",
+    "Las señales de alarma y las guías citadas solo indican qué fuente oficial menciona cada respuesta. No son un diagnóstico.",
     "Las frases en español todavía no tienen revisión clínica firmada.",
     "Nepantla ayuda a comunicarse: no sustituye a un intérprete ni hace valoraciones clínicas.",
   ];
 
+  const bullets = (title, list) =>
+    list.length ? ["", title, ...list.map((x) => `- ${x.text}${x.sources && x.sources.length ? ` [${x.sources.join("; ")}]` : ""}`)] : [];
   const text = [
     LEGEND.toUpperCase(),
     `Resumen de Nepantla, ${formatDateTime(now)}`,
     ...header,
-    "",
-    ...(lines.length
-      ? lines.map((l, i) => `${i + 1}. ${l.question} R: ${l.answer}${l.note ? ` [${l.note}]` : ""}`)
-      : ["(Todavía no hay respuestas.)"]),
+    ...bullets("SEÑALES DE ALARMA QUE MARCÓ (según fuentes oficiales; no es diagnóstico):", alarms),
+    ...bullets("DATOS IMPORTANTES:", important),
+    ...bullets("CONFIRMAR CON INTÉRPRETE:", confirm),
+    ...(sections.length
+      ? sections.flatMap((s) => [
+          "",
+          s.title.toUpperCase(),
+          ...s.lines.flatMap((l, i) => [
+            `${i + 1}. ${l.label}${l.label !== l.question ? ` («${l.question}»)` : ""} R: ${l.answer}${l.note ? ` [${l.note}]` : ""}`,
+          ]),
+        ])
+      : ["", "(Todavía no hay respuestas.)"]),
+    ...bullets("SÍNTOMAS QUE MENCIONAN GUÍAS OFICIALES DE DETECCIÓN (para tomar en cuenta; no es diagnóstico):", mentions),
     "",
     ...footer,
   ].join("\n");
 
-  return { legend: LEGEND, header, lines, footer, text };
+  return { legend: LEGEND, header, alarms, important, confirm, mentions, lines, sections, footer, text };
 }
 
 /* ---------- Tarjeta de salida y su QR ---------- */

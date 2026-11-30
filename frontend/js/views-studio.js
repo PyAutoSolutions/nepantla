@@ -104,7 +104,7 @@ export async function viewStudio(app, tokenFromHash) {
     session = await api("./api/studio/session", { token });
   } catch (error) {
     if (error.status === 401 || error.status === 403) forgetToken(SESSION_KEY);
-    return shell("Estudio de grabación", h("div", { class: "aviso rojo" }, icon("alarma"), h("span", null, errorText(error))));
+    return shell("Estudio de grabación", h("div", { class: "aviso rojo" }, icon("aviso"), h("span", null, errorText(error))));
   }
 
   const head = [
@@ -197,7 +197,7 @@ async function consentView({ token, session, head, refresh }) {
 function withdrawalKeep(result, refresh) {
   const link = absolute(`#/retirar/${result.withdrawal_token}`);
   return [
-    h("div", { class: "aviso rojo" }, icon("alarma"), h("span", null, h("strong", null, "Guarde este código ahora. "), "Es la única vez que se muestra. Tómele una foto o cópielo en un lugar seguro.")),
+    h("div", { class: "aviso rojo" }, icon("aviso"), h("span", null, h("strong", null, "Guarde este código ahora. "), "Es la única vez que se muestra. Tómele una foto o cópielo en un lugar seguro.")),
     tokenBox(result.withdrawal_token, "Su código de retiro"),
     tokenBox(link, "O guarde este enlace para retirar su voz"),
     button("Ya lo guardé: empezar a grabar", { iconName: "microfono", cls: "btn btn-ancho", onclick: refresh }),
@@ -220,7 +220,7 @@ async function speakerView(view) {
   try {
     phrases = (await api("./api/studio/phrases", { token })).phrases;
   } catch (error) {
-    return shell("Grabar frases", head, h("div", { class: "aviso rojo" }, icon("alarma"), h("span", null, errorText(error))));
+    return shell("Grabar frases", head, h("div", { class: "aviso rojo" }, icon("aviso"), h("span", null, errorText(error))));
   }
 
   const needsWork = (p) => !p.mine || p.mine === "rejected" || p.mine === "withdrawn" || p.mine === "superseded";
@@ -358,7 +358,7 @@ async function speakerView(view) {
       icon("microfono"),
       h("span", null, h("strong", null, "Para que se oiga bien: "), "busque un lugar silencioso, ponga el teléfono a un palmo de la boca y apague música, radio y televisión."),
     ),
-    blockers.length ? h("div", { class: "aviso rojo" }, icon("alarma"), h("span", null, blockers.join(" "))) : stage,
+    blockers.length ? h("div", { class: "aviso rojo" }, icon("aviso"), h("span", null, blockers.join(" "))) : stage,
     h("p", { class: "menor" }, "¿Quiere quitar una grabación o toda su voz? ", h("a", { href: "#/retirar" }, "Retirar mi voz"), "."),
   );
   if (!blockers.length) draw();
@@ -378,7 +378,7 @@ async function reviewerView({ token, session, head, refresh }) {
   try {
     queue = (await api("./api/studio/queue", { token })).queue;
   } catch (error) {
-    return shell("Revisar grabaciones", head, h("div", { class: "aviso rojo" }, icon("alarma"), h("span", null, errorText(error))));
+    return shell("Revisar grabaciones", head, h("div", { class: "aviso rojo" }, icon("aviso"), h("span", null, errorText(error))));
   }
   const stage = h("div", { class: "pagina-seccion" });
 
@@ -428,8 +428,8 @@ async function reviewerView({ token, session, head, refresh }) {
       h(
         "div",
         { class: "fila" },
-        button("Rechazar", { iconName: "no", cls: "btn btn-linea", onclick: () => send("reject") }),
-        button("Aprobar", { iconName: "si", cls: "btn", onclick: () => send("approve") }),
+        button("Rechazar", { iconName: "cerrar", cls: "btn btn-linea", onclick: () => send("reject") }),
+        button("Aprobar", { iconName: "ok", cls: "btn", onclick: () => send("approve") }),
       ),
     );
   }
@@ -471,7 +471,7 @@ async function guardianView({ token, head, refresh }) {
   try {
     data = await api("./api/studio/pack", { token });
   } catch (error) {
-    return shell("Guardianes del paquete", head, h("div", { class: "aviso rojo" }, icon("alarma"), h("span", null, errorText(error))));
+    return shell("Guardianes del paquete", head, h("div", { class: "aviso rojo" }, icon("aviso"), h("span", null, errorText(error))));
   }
   const { pack, coverage } = data;
   const act = async (work, okMessage) => {
@@ -666,7 +666,7 @@ export async function viewAdmin(app) {
     overview = await api("./api/studio/admin/overview", { token: adminToken });
   } catch (error) {
     adminToken = "";
-    return shell("Coordinación del estudio", h("div", { class: "aviso rojo" }, icon("alarma"), h("span", null, errorText(error))), linkButton("Intentar otra vez", "#/admin", { cls: "btn btn-linea btn-ancho", onclick: () => setTimeout(() => app.render()) }));
+    return shell("Coordinación del estudio", h("div", { class: "aviso rojo" }, icon("aviso"), h("span", null, errorText(error))), linkButton("Intentar otra vez", "#/admin", { cls: "btn btn-linea btn-ancho", onclick: () => setTimeout(() => app.render()) }));
   }
   const post = async (path, body, okMessage) => {
     try {

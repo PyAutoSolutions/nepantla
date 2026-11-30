@@ -190,7 +190,7 @@ function drawRibbons() {
   if (!audio.canPlayOpus()) {
     // Mejor decirlo claro que dejar que un botón de audio no haga nada.
     ribbons.append(
-      h("div", { class: "cinta sin-red no-imprimir", role: "alert" }, icon("alarma"), h("span", null, "Este navegador no puede reproducir los audios. Use Chrome o Firefox actualizados.")),
+      h("div", { class: "cinta sin-red no-imprimir", role: "alert" }, icon("aviso"), h("span", null, "Este navegador no puede reproducir los audios. Use Chrome o Firefox actualizados.")),
     );
   }
   if (!app.online) {

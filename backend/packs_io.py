@@ -184,14 +184,34 @@ def import_pack_dir(
     }
 
 
+def _version_key(version: str) -> tuple[int, ...]:
+    parts = str(version or "").split(".")
+    return tuple(int(x) for x in parts) if len(parts) == 3 and all(x.isdigit() for x in parts) else (0, 0, 0)
+
+
 def import_example_packs(conn: sqlite3.Connection, settings: Settings) -> list[dict]:
+    """Importa los paquetes de ejemplo (AUDIO DE PRUEBA) de la carpeta `packs/`.
+
+    Un paquete de prueba que ya estaba se vuelve a importar solo si el de la
+    carpeta trae una versión mayor (por ejemplo, porque se agregaron frases).
+    Nunca se toca un paquete que no sea de prueba."""
     results = []
     if not settings.packs_dir.is_dir():
         return results
     for pack_dir in sorted(settings.packs_dir.glob("pack-*")):
         if (pack_dir / "manifest.json").is_file():
             try:
-                results.append(import_pack_dir(conn, settings, pack_dir))
+                manifest = json.loads((pack_dir / "manifest.json").read_text(encoding="utf-8"))
+                stored = conn.execute(
+                    "SELECT version, is_test FROM packs WHERE id = ?", (str(manifest.get("pack_id", "")),)
+                ).fetchone()
+                newer = bool(
+                    stored
+                    and stored["is_test"]
+                    and manifest.get("is_test") is True
+                    and _version_key(manifest.get("version")) > _version_key(stored["version"])
+                )
+                results.append(import_pack_dir(conn, settings, pack_dir, force=newer))
             except (PackError, json.JSONDecodeError, OSError) as exc:
                 results.append({"pack_id": pack_dir.name, "imported": False, "error": str(exc)})
     return results

@@ -164,7 +164,9 @@ def build_pack(data: dict, pack_id: str, today: str) -> dict:
         "language": "AUDIO DE PRUEBA (no es una lengua real)",
         "variant": spec["variant"],
         "community": spec["community"],
-        "version": "0.1.0",
+        # Sube cada vez que cambian las frases: el servidor de demostración
+        # vuelve a importar un paquete de prueba cuando su versión es mayor.
+        "version": "0.2.0",
         "status": "draft",
         "license": "CC0 1.0: tonos generados por computadora, sin voz humana",
         "community_label": None,

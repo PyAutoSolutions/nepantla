@@ -80,8 +80,17 @@ def test_modo_avion_completo(phone):
     phone.go("#/resumen")
     assert "¿Le falta el aire?" in page.inner_text(".resumen")
 
-    # Los pictogramas se ven (el sprite quedó guardado).
-    assert page.locator("svg.sprite symbol").count() > 100
+    # Los iconos de la interfaz se ven (el sprite quedó guardado)...
+    assert page.locator("svg.sprite symbol").count() >= 30
+    # ...y los pictogramas a color también, sin internet.
+    phone.go("#/escenarios")
+    page.wait_for_selector("img.ic-foto")
+    phone.wait_until(
+        lambda: page.evaluate(
+            "[...document.querySelectorAll('img.ic-foto')].every((i) => i.complete && i.naturalWidth > 0)"
+        ),
+        message="algún pictograma no cargó sin internet",
+    )
     assert blocked == [], f"La app intentó usar la red en modo avión: {blocked}"
     phone.context.set_offline(False)
 
@@ -129,6 +138,48 @@ def test_resumen_correcto(phone):
     phone.wait_hash("#/")
     phone.go("#/resumen")
     assert "Todavía no hay respuestas" in page.inner_text("#contenido")
+
+
+def test_sintomas_por_grupos_detalle_del_dolor_y_resumen_ordenado(phone):
+    """Síntomas por aparatos y sistemas, la parte exacta del pie, cómo se siente
+    el dolor y si es por dentro o por fuera, y el resumen con las alarmas arriba."""
+    page = phone.open()
+    phone.save_pack(A)
+    phone.choose_variant(A)
+    phone.go("#/frase/sintomas/1")
+
+    # Primero el grupo (con su dibujo) y luego los síntomas de ese grupo.
+    page.locator('.grupos-sintomas .opcion[data-grupo="corazon"]').click()
+    page.locator('.opciones.sintomas .opcion[data-valor="s-dolor-pecho"]').click()
+    page.get_by_role("button", name="Todos los grupos").click()
+    badge = page.locator('.grupos-sintomas .opcion[data-grupo="corazon"] .cuenta')
+    assert badge.inner_text() == "1"
+    page.locator('.grupos-sintomas .opcion[data-grupo="general"]').click()
+    page.locator('.opciones.sintomas .opcion[data-valor="s-fiebre"]').click()
+    assert page.locator(".sintomas-elegidos .chip-zona").count() == 2
+    page.get_by_role("button", name="Listo", exact=True).click()
+    phone.wait_hash("#/frase/sintomas/2")
+
+    # La planta del pie de cerca: el talón derecho, punzante y por dentro.
+    page.locator('[data-lado="plantas"]').click()
+    page.locator('[data-zona="p-talon-der"]').click()
+    panel = page.locator(".zona-detalle")
+    assert panel.is_visible() and "Talón derecho" in panel.inner_text()
+    panel.locator('.sensaciones .opcion[data-valor="q-punzante"]').click()
+    panel.locator('.profundidad .opcion[data-valor="d-dentro"]').click()
+    panel.get_by_role("button", name="Listo con esta parte").click()
+    assert panel.is_hidden()
+    assert "punzante · por dentro" in page.inner_text(".cuerpo-elegidas").lower()
+    page.get_by_role("button", name="Listo", exact=True).click()
+    phone.wait_hash("#/frase/sintomas/3")
+
+    phone.go("#/resumen")
+    alarms = page.inner_text(".resumen-caja.alarma")
+    assert "Dolor de pecho" in alarms and "IMSS Código Infarto" in alarms
+    body = page.inner_text("#contenido")
+    assert "Corazón y circulación (CIAP-2: K): Dolor de pecho" in body
+    assert "Talón derecho: punzante, como piquetes o pinchazos; por dentro" in body
+    assert "no es diagnóstico" in body.lower()
 
 
 def test_pedir_interprete_esta_en_todas_las_pantallas(phone):

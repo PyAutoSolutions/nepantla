@@ -6,7 +6,9 @@ esto se puede inventar.
 
 ## Antes de grabar una sola frase
 
-- [ ] **Revisión clínica firmada** de las 83 frases en español
+- [ ] **Revisión clínica firmada** de las 102 frases en español, los 168
+      síntomas, las 12 formas de describir el dolor, la lista de
+      enfermedades y qué respuestas van como «señal de alarma»
       (`docs/FUENTES.md` explica qué revisar). El 24 nov se pidió ayuda por
       correo a Compañeros En Salud (Chiapas); falta su respuesta.
 - [ ] **Acuerdo con la comunidad** de la primera variante: quiénes serán sus
@@ -40,12 +42,18 @@ esto se puede inventar.
       simular: el navegador WebKit no se pudo descargar en el entorno de
       trabajo. Una simulación no sustituye al teléfono real.
 - [ ] **Mapa del cuerpo**: que personal de salud y hablantes revisen que las
-      81 zonas y sus nombres («Boca del estómago», «Paleta», «Rabadilla»…)
-      se entienden en consulta.
+      117 zonas y sus nombres («Boca del estómago», «Paleta», «Rabadilla»,
+      «Arco del pie», «Dorso de la mano»…) se entienden en consulta.
+- [ ] **Dibujos a color**: que hablantes de cada comunidad digan si los 297
+      dibujos se entienden (sobre todo los de síntomas y las formas del
+      dolor) y cuáles conviene cambiar. Ver la plantilla de notas.
 - [x] **Lighthouse** (16 nov 2026, PageSpeed Insights, móvil): rendimiento
       99, accesibilidad 96, buenas prácticas 100, SEO 60 (`noindex` a
       propósito). La barra fija que tapa los últimos enlaces del inicio se
       queda como está (decisión del 22 nov, `PROJECT_PROGRESS.md`, sección 11).
+      La versión del 29 nov dio, en Lighthouse 12 local: 96, 96 y 100.
+- [ ] **Lighthouse otra vez** en PageSpeed Insights cuando la versión del
+      29 nov ya esté desplegada.
 - [ ] **TalkBack**: recorrer la app con el lector de pantalla de Android.
 
 ## Para la prueba piloto (plantilla de notas)
@@ -54,9 +62,12 @@ Anotar sin nombres de pacientes:
 
 1. ¿La persona reconoció su variante con el saludo? ¿Al primer intento?
 2. ¿Qué frases marcó «No entendí»? ¿Cuáles tuvo que escuchar dos veces?
-3. ¿Entendió los dibujos de sí y no? ¿El mapa del cuerpo? ¿Las caritas?
+3. ¿Entendió los dibujos de sí y no? ¿Los grupos de síntomas? ¿El mapa del
+   cuerpo, los pies y las manos de cerca? ¿Las formas del dolor y «por
+   dentro o por fuera»? ¿Las caritas?
 4. ¿Cuánto tardó la consulta comparada con una sin la app?
-5. ¿El resumen le sirvió al médico? ¿Qué le faltó?
+5. ¿El resumen le sirvió al médico? ¿Las señales de alarma de arriba eran
+   las correctas? ¿Qué le faltó?
 6. ¿En qué momento hizo falta llamar a un intérprete?
 7. ¿Algo resultó incómodo, ofensivo o confuso?
 

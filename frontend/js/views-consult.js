@@ -313,13 +313,13 @@ export function viewScenario(app, scenarioId) {
     "div",
     { class: "pagina" },
     h("h1", null, scenario.title),
-    scenario.notice ? h("div", { class: "aviso" }, icon("alarma"), h("span", null, scenario.notice)) : null,
+    scenario.notice ? h("div", { class: "aviso" }, icon("aviso"), h("span", null, scenario.notice)) : null,
     ready
       ? linkButton("Empezar", `#/frase/${scenarioId}/${firstOpen + 1}`, { iconName: "adelante", cls: "btn btn-ancho" })
       : h(
           "div",
           { class: "aviso rojo" },
-          icon("alarma"),
+          icon("aviso"),
           h("span", null, "Esta variante todavía no tiene audios revisados para este escenario. Pida intérprete."),
         ),
     h("p", { class: "menor" }, `${ready} de ${phrases.length} frases tienen audio revisado en esta variante.`),
@@ -329,6 +329,122 @@ export function viewScenario(app, scenarioId) {
 }
 
 /* ---------------------------------------------------------------- Frase */
+
+/** Síntomas por aparatos y sistemas: primero el grupo (con su dibujo) y luego
+    los síntomas de ese grupo. Se pueden tocar varios, de varios grupos. */
+function symptomPicker({ data, selected, onChange }) {
+  const picked = new Set(selected);
+  const groups = data.symptom_groups || [];
+  const area = h("div", { class: "sintomas-area" });
+  const chips = h("div", { class: "cuerpo-elegidas sintomas-elegidos", "aria-live": "polite" });
+  const countIn = (group) => group.options.filter((id) => picked.has(id)).length;
+  const groupOf = (id) => groups.find((g) => g.options.includes(id));
+
+  const save = () => {
+    onChange([...picked]);
+    drawChips();
+  };
+
+  function drawGroups(focusId = null) {
+    area.replaceChildren(
+      h(
+        "div",
+        { class: "opciones grupos-sintomas" },
+        groups.map((group) => {
+          const n = countIn(group);
+          return h(
+            "button",
+            {
+              class: "opcion grupo",
+              type: "button",
+              "aria-label": n ? `${group.es}: ${n} elegido${n === 1 ? "" : "s"}` : group.es,
+              dataset: { grupo: group.id },
+              onclick: () => drawGroup(group),
+            },
+            icon(group.pictogram),
+            h("span", { class: "etiqueta-opcion" }, group.es),
+            n ? h("span", { class: "cuenta", "aria-hidden": "true" }, String(n)) : null,
+          );
+        }),
+      ),
+    );
+    if (focusId) area.querySelector(`[data-grupo="${focusId}"]`)?.focus();
+  }
+
+  function drawGroup(group) {
+    const buttons = group.options.map((id) => {
+      const option = data.options[id];
+      const node = h(
+        "button",
+        {
+          class: "opcion",
+          type: "button",
+          "aria-pressed": picked.has(id) ? "true" : "false",
+          "aria-label": option.es,
+          dataset: { valor: id },
+          onclick: () => {
+            if (picked.has(id)) picked.delete(id);
+            else picked.add(id);
+            node.setAttribute("aria-pressed", picked.has(id) ? "true" : "false");
+            save();
+          },
+        },
+        icon(option.pictogram),
+        h("span", { class: "etiqueta-opcion" }, option.es),
+      );
+      return node;
+    });
+    area.replaceChildren(
+      h(
+        "div",
+        { class: "grupo-cabeza" },
+        h(
+          "button",
+          { class: "btn btn-linea btn-chico", type: "button", onclick: () => drawGroups(group.id) },
+          icon("atras"),
+          h("span", null, "Todos los grupos"),
+        ),
+        h("span", { class: "grupo-titulo" }, icon(group.pictogram), h("strong", null, group.es)),
+      ),
+      h("div", { class: "opciones sintomas", role: "group", "aria-label": group.es }, buttons),
+    );
+    area.querySelector(".opciones button")?.focus();
+  }
+
+  function drawChips() {
+    chips.replaceChildren(
+      ...[...picked].map((id) => {
+        const label = core.optionLabel(data, id);
+        const group = groupOf(id);
+        return h(
+          "span",
+          { class: "chip-zona" },
+          h("button", { class: "chip", type: "button", "aria-label": `Ver: ${label}`, onclick: () => group && drawGroup(group) }, label),
+          h(
+            "button",
+            {
+              class: "chip chip-quitar",
+              type: "button",
+              "aria-label": `Quitar: ${label}`,
+              onclick: () => {
+                picked.delete(id);
+                save();
+                const shown = area.querySelector(`[data-valor="${id}"]`);
+                if (shown) shown.setAttribute("aria-pressed", "false");
+                else drawGroups();
+              },
+            },
+            h("span", { "aria-hidden": "true" }, "×"),
+          ),
+        );
+      }),
+    );
+  }
+
+  drawGroups();
+  drawChips();
+  return h("div", { class: "sintomas-caja" }, area, chips);
+}
 
 export function viewEmergency(app) {
   const target = "#/frase/emergencia/1";
@@ -432,6 +548,9 @@ export function viewPhrase(app, flowId, position) {
       "sino",
       core.YES_NO.map((o) => ({ ...o, cls: o.id === "nose" ? "nose" : o.id })),
     );
+  } else if (phrase.answer_type === "pictogram" && phrase.grouped) {
+    const picker = symptomPicker({ data: app.data, selected: Array.isArray(saved().value) ? saved().value : [], onChange: setAnswer });
+    answerArea = h("div", { class: "respuesta" }, picker, doneButton());
   } else if (phrase.answer_type === "pictogram") {
     const options = phrase.options.map((id) => {
       const option = app.data.options[id];
@@ -444,8 +563,25 @@ export function viewPhrase(app, flowId, position) {
       phrase.multiple ? doneButton() : null,
     );
   } else if (phrase.answer_type === "body_map") {
-    const map = createBodyMap({ selected: Array.isArray(saved().value) ? saved().value : [], onChange: setAnswer });
+    const pain = app.data.pain_detail;
+    const detail =
+      phrase.detail && pain
+        ? {
+            data: app.data,
+            qualities: pain.qualities,
+            depth: pain.depth,
+            phrases: pain.phrases,
+            values: saved().detail || {},
+            canPlay: (id) => app.playable(id),
+            play: (id) => {
+              if (app.playable(id)) audio.playPhrase(pack.pack_id, id);
+            },
+            onDetail: (value) => core.recordAnswer(app.session, phrase.id, { detail: value }),
+          }
+        : null;
+    const map = createBodyMap({ selected: Array.isArray(saved().value) ? saved().value : [], onChange: setAnswer, detail });
     answerArea = h("div", { class: "respuesta" }, map.node, doneButton());
+
   } else if (phrase.answer_type === "pain_scale") {
     const options = Array.from({ length: 11 }, (_, n) => ({ id: n, es: `${n} de 10`, icon: core.painFace(n), visible: String(n) }));
     answerArea = choiceGroup("dolor", options);
@@ -560,25 +696,55 @@ export function viewPhrase(app, flowId, position) {
 
 /* -------------------------------------------------------------- Resumen */
 
+function summaryBox(cls, title, iconName, items) {
+  if (!items.length) return null;
+  return h(
+    "section",
+    { class: `resumen-caja ${cls}` },
+    h("h2", null, icon(iconName), h("span", null, title)),
+    h(
+      "ul",
+      null,
+      items.map((item) =>
+        h("li", null, item.text, item.sources && item.sources.length ? h("span", { class: "fuentes" }, ` — ${item.sources.join("; ")}`) : null),
+      ),
+    ),
+  );
+}
+
 function summaryBlocks(summary) {
   return [
     h("p", { class: "leyenda" }, summary.legend),
     h("div", { class: "texto menor" }, summary.header.map((line) => h("p", null, line))),
-    summary.lines.length
-      ? h(
-          "ol",
-          { class: "resumen" },
-          summary.lines.map((line) =>
+    summaryBox("alarma", "Señales de alarma que marcó", "aviso", summary.alarms),
+    summaryBox("importante", "Datos importantes", "info", summary.important),
+    summaryBox("confirmar", "Confirmar con intérprete", "interprete", summary.confirm),
+    summary.sections.length
+      ? summary.sections.map((section) =>
+          h(
+            "section",
+            { class: "resumen-seccion" },
+            h("h2", null, section.title),
             h(
-              "li",
-              null,
-              h("span", { class: "pregunta" }, line.question),
-              h("span", { class: "dicho" }, line.answer),
-              line.note ? h("span", { class: `nota ${line.alert ? "alerta" : ""}`.trim() }, line.note) : null,
+              "ol",
+              { class: "resumen" },
+              section.lines.map((line) =>
+                h(
+                  "li",
+                  null,
+                  h("span", { class: "pregunta" }, line.label),
+                  line.label !== line.question ? h("span", { class: "pregunta-original" }, `«${line.question}»`) : null,
+                  line.items.length
+                    ? h("ul", { class: "dicho partes" }, line.items.map((item) => h("li", null, item)))
+                    : h("span", { class: "dicho" }, line.answer),
+                  line.note ? h("span", { class: `nota ${line.alert ? "alerta" : ""}`.trim() }, line.note) : null,
+                ),
+              ),
             ),
           ),
         )
       : h("div", { class: "aviso calma" }, icon("info"), h("span", null, "Todavía no hay respuestas en esta consulta.")),
+    summaryBox("guias", "Síntomas que mencionan guías oficiales de detección (para tomar en cuenta)", "documento", summary.mentions),
     h("div", { class: "texto menor" }, summary.footer.map((line) => h("p", null, line))),
   ];
 }
@@ -596,7 +762,7 @@ export function viewSummary(app) {
       "div",
       { class: "pantalla-completa", role: "dialog", "aria-modal": "true", "aria-label": "Resumen en pantalla completa" },
       button("Cerrar", {
-        iconName: "no",
+        iconName: "cerrar",
         cls: "btn btn-linea btn-chico no-imprimir",
         onclick: () => {
           if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});

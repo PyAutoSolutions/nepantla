@@ -1,5 +1,7 @@
 /* Nepantla: ayudas para armar la pantalla sin frameworks. */
 
+import { FOTOS } from "./pictos-datos.js";
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Crea un elemento. `h("button", { class: "btn", onclick: fn }, "Texto")`. */
@@ -45,6 +47,17 @@ function append(node, children) {
 
 /** Pictograma del sprite. Es decorativo: el texto vecino o `aria-label` lo nombra. */
 export function icon(name, extraClass = "") {
+  if (FOTOS.has(name)) {
+    // Dibujos a color (cuerpo realista + ilustraciones médicas): son imágenes .webp
+    return h("img", {
+      class: `ic ic-foto${extraClass ? ` ${extraClass}` : ""}`,
+      src: `./img/pictos/${name}.webp`,
+      alt: "",
+      "aria-hidden": "true",
+      decoding: "async",
+      draggable: "false",
+    });
+  }
   const use = document.createElementNS(SVG_NS, "use");
   use.setAttribute("href", `#${name}`);
   const svg = document.createElementNS(SVG_NS, "svg");
@@ -125,7 +138,7 @@ export function toast(message, { action = null, onAction = null, timeout = 5000 
           action,
         )
       : null,
-    h("button", { class: "icono-btn", type: "button", "aria-label": "Cerrar aviso", onclick: close }, icon("no")),
+    h("button", { class: "icono-btn", type: "button", "aria-label": "Cerrar aviso", onclick: close }, icon("cerrar")),
   );
   host.append(box);
   if (timeout) toastTimer = setTimeout(close, timeout);

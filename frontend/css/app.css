@@ -2169,3 +2169,34 @@ details summary {
     background: none;
   }
 }
+
+/* --- Instalar en el teléfono (Paquetes de lengua) --- */
+.instalar {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border-left: 6px solid var(--anil);
+  border-radius: 4px var(--radio-s) var(--radio-s) 4px;
+  background: var(--niebla);
+}
+
+.instalar h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  font-size: var(--t-base);
+}
+
+.instalar h2 .ic {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+
+.instalar p {
+  margin: 6px 0 0;
+}
+
+.instalar .btn {
+  margin-top: 12px;
+}

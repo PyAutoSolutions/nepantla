@@ -1,5 +1,7 @@
 # Nepantla
 
+[![Pruebas](https://github.com/PyAutoSolutions/nepantla/actions/workflows/pruebas.yml/badge.svg)](https://github.com/PyAutoSolutions/nepantla/actions/workflows/pruebas.yml)
+
 *Nepantla* es una palabra náhuatl: «en medio», el lugar entre dos orillas.
 
 Es una app web que **funciona sin internet** para que una persona que habla
@@ -23,7 +25,7 @@ personas intérpretes: el botón «Pedir intérprete» está en todas las pantal
 
 | | |
 |---|---|
-| Software | Completo y probado (175 pruebas automáticas) |
+| Software | Completo y probado (176 pruebas automáticas) |
 | Demo en vivo | https://pyautosolutions.github.io/nepantla/demo/ (sin servidor) y https://nepantla-demo-production.up.railway.app (con servidor), solo audio de prueba |
 | Lighthouse (móvil) | Versión del 29 nov, en PageSpeed Insights: rendimiento 99 · accesibilidad 96 · buenas prácticas 100 · SEO 60 (`noindex` a propósito) |
 | Paquetes de lenguas reales | **Ninguno todavía** |
@@ -96,6 +98,7 @@ retirarla; si el script encuentra un paquete real, se detiene.
 - Modo emergencia: de un toque, cinco preguntas críticas.
 - Resumen en español para el médico, ordenado como nota clínica: **señales de alarma primero, con su fuente oficial**, datos importantes (alergias, embarazo…), lo que hay que confirmar con intérprete, cada sección con sus respuestas y los síntomas que mencionan guías de detección. Con la leyenda «Comunicación asistida, no es diagnóstico».
 - Tarjeta de salida con dibujos y código QR.
+- Se instala en el teléfono como app (botón en *Paquetes de lengua* en Android; en iPhone, desde el menú de compartir). Instalada, el teléfono cuida mejor los paquetes guardados: Chrome da almacenamiento persistente a las apps instaladas, y Safari no aplica su borrado de 7 días sin uso a las apps de la pantalla de inicio.
 
 **En el estudio de grabación** (necesita internet)
 
@@ -122,13 +125,16 @@ python -m pytest -q                    # servidor: 147 pruebas
 node --test tests_js/core.test.mjs     # lógica de la app: 13 pruebas
 
 playwright install chromium            # solo la primera vez
-python -m pytest e2e -q                # navegador de verdad: 15 pruebas
+python -m pytest e2e -q                # navegador de verdad: 16 pruebas
 ```
 
 Las de navegador incluyen las que pide la especificación: reproducción de
 audio, **modo avión completo**, resumen correcto, que `/api/usage` no guarde
 nada identificable, accesibilidad básica, primera carga en 3G simulado y el
 recorrido entero del estudio con un micrófono falso.
+
+En GitHub las tres corren solas en cada cambio
+(`.github/workflows/pruebas.yml`); la insignia de arriba dice si pasaron.
 
 ## Estructura
 
@@ -146,7 +152,7 @@ frontend/           La PWA: HTML, CSS y JavaScript sin frameworks
   img/cuerpo/       mapa del cuerpo: renders del modelo 3D de MakeHuman (CC0), con pies y manos de cerca
 packs/              Paquetes de AUDIO DE PRUEBA en el formato abierto
 docs/               Privacidad, gobernanza, atribuciones, formato, fuentes, pendientes
-scripts/            Audios de prueba, iconos, dibujos (pictos/), cuerpo 3D (cuerpo/), catálogo de síntomas (sintomas/), service worker y demo estático
+scripts/            Audios de prueba, iconos, dibujos (pictos/), cuerpo 3D (cuerpo/), catálogo de síntomas (sintomas/), service worker, demo estático y vista previa para redes
 e2e/                Pruebas en navegador (Playwright)
 tests_js/           Pruebas de la lógica de la app (node)
 ```
@@ -237,6 +243,9 @@ Detalle y cómo comprobarlo: `docs/PRIVACY.md`.
 - `docs/FUENTES.md`: listas oficiales consultadas para las frases, los síntomas (NOM-004 y CIAP-2) y las señales de alarma.
 - `docs/PENDIENTES.md`: lo que falta y solo pueden hacer personas.
 - `PROJECT_PROGRESS.md`: bitácora de avance del desarrollo.
+- `CONTRIBUTING.md`: cómo ayudar (hablantes, intérpretes, personal de salud, código).
+- `SECURITY.md`: cómo avisar de un problema de seguridad sin publicarlo.
+- `CITATION.cff`: cómo citar el proyecto.
 
 ## Licencias
 

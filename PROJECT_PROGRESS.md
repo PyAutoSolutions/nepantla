@@ -459,7 +459,25 @@ diagnóstico.
     encabezados). Una prueba nueva cuida que las dos sean iguales; el demo
     estático se recorrió completo sin una sola violación ni error.
   - Resumen en inglés: `README.en.md`, enlazado desde el README y el sitio.
-- Pruebas: 147 del backend, 13 de JS y 15 de punta a punta, todas pasan.
+- Subido por Gabriel el 30 nov a las 14:07 (commit `b6abf2d`).
+- Tercera tanda del 30 nov:
+  - Las tres clases de pruebas corren solas en GitHub en cada cambio
+    (`.github/workflows/pruebas.yml`), con insignia en el README.
+  - Vista previa al compartir el sitio en redes o WhatsApp: etiquetas Open
+    Graph y `docs/vista-previa.jpg` (1200 × 630, con pantallas reales y la
+    aclaración de que es demo con audio de prueba). Se rehace con
+    `scripts/vista_previa.py`.
+  - «Instálela en este teléfono» en Paquetes de lengua, cuando ya hay un
+    paquete guardado: el botón de Chrome en Android y, en iPhone, cómo
+    hacerlo desde compartir. Instalada, Chrome da almacenamiento
+    persistente y Safari no aplica su borrado de 7 días sin uso. Prueba de
+    punta a punta nueva.
+  - `LICENSE` vuelve a ser el MIT tal cual: la nota de alcance que tenía al
+    final hacía que GitHub mostrara la licencia como «Other». La nota pasó,
+    con el mismo sentido, a `docs/ATTRIBUTIONS.md`.
+  - `CONTRIBUTING.md` (cómo ayudar sin poner datos personales en público),
+    `SECURITY.md` (reporte privado de fallas) y `CITATION.cff` (cómo citar).
+- Pruebas: 147 del backend, 13 de JS y 16 de punta a punta, todas pasan.
 
 ### Lo que necesita a una persona
 

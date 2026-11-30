@@ -148,9 +148,50 @@ export async function viewPacks(app) {
             "Nepantla no trae audios «de fábrica»: cada lengua necesita hablantes que graben, dos revisores y la aprobación de sus guardianes. Mientras tanto, pida intérprete.",
           ),
         ),
+    installCard(app),
     h("p", { class: "menor" }, "¿Grabó para un paquete y quiere quitar su voz? ", h("a", { href: "#/retirar" }, "Retirar mi voz"), "."),
   );
   return { title: "Paquetes de lengua", back: "#/", node };
+}
+
+/* Instalada, la app abre sin la barra del navegador y el teléfono cuida mejor
+   lo guardado: Chrome da almacenamiento persistente a las apps instaladas, y
+   Safari, que borra lo guardado tras 7 días sin uso, no lo hace con las apps
+   agregadas a la pantalla de inicio. Solo aparece si ya hay un paquete
+   guardado y la app todavía corre dentro del navegador. */
+function installCard(app) {
+  const standalone = window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone || !app.packs.length) return null;
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let how;
+  if (app.installPrompt) {
+    how = button("Instalar Nepantla", {
+      iconName: "descargar",
+      cls: "btn btn-ancho",
+      onclick: async () => {
+        const offer = app.installPrompt;
+        app.installPrompt = null;
+        try {
+          await offer.prompt();
+          await offer.userChoice;
+        } catch {
+          /* el navegador decide si lo muestra */
+        }
+        app.render();
+      },
+    });
+  } else if (iphone) {
+    how = h("p", null, "En Safari, abra el menú de compartir y elija agregar a la pantalla de inicio.");
+  } else {
+    how = h("p", null, "En el menú del navegador, elija instalar la app o agregarla a la pantalla de inicio.");
+  }
+  return h(
+    "section",
+    { class: "instalar", "aria-labelledby": "instalar-titulo" },
+    h("h2", { id: "instalar-titulo" }, icon("descargar"), "Instálela en este teléfono"),
+    h("p", null, "Así abre como app, sin la barra del navegador, y el teléfono cuida mejor los paquetes guardados."),
+    how,
+  );
 }
 
 /* ------------------------------------------------------ Ficha del paquete */

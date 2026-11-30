@@ -1,0 +1,44 @@
+# Corre todas las pruebas en cada cambio: las del servidor (pytest), las de la
+# lógica de la app (node) y las de navegador (Playwright con Chromium, que
+# incluyen el modo avión completo, la reproducción de audio y el estudio con un
+# micrófono falso). Si alguna falla, la ejecución sale en rojo y la insignia del
+# README lo muestra. En repositorios públicos, GitHub Actions no cobra.
+name: Pruebas
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: ffmpeg (el estudio normaliza las grabaciones con él)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Servidor
+        run: python -m pytest -q
+      - name: Lógica de la app
+        run: node --test tests_js/*.test.mjs
+      - name: Navegador
+        run: python -m pytest e2e -q

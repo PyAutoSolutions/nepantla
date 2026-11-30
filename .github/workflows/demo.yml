@@ -55,7 +55,7 @@ jobs:
           python-version: "3.13"
       - run: pip install -r requirements.txt httpx
       - run: python scripts/build_static_demo.py dist/demo
-      - run: cp docs/index.html dist/index.html && touch dist/.nojekyll
+      - run: cp docs/index.html dist/index.html && cp docs/vista-previa.jpg dist/ && touch dist/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

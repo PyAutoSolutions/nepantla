@@ -1,5 +1,7 @@
 # Nepantla (English summary)
 
+[![Tests](https://github.com/PyAutoSolutions/nepantla/actions/workflows/pruebas.yml/badge.svg)](https://github.com/PyAutoSolutions/nepantla/actions/workflows/pruebas.yml)
+
 *Nepantla* is a Nahuatl word: "in the middle", the place between two shores.
 
 Nepantla is an **offline-first** web app that helps a person who speaks an
@@ -27,7 +29,7 @@ language.
 
 | | |
 |---|---|
-| Software | Complete and tested (175 automated tests) |
+| Software | Complete and tested (176 automated tests) |
 | Lighthouse (mobile, PageSpeed Insights, 29 Nov 2026) | Performance 99 · Accessibility 96 · Best practices 100 · SEO 60 (`noindex` on purpose) |
 | Accessibility (axe-core 4.14.1, WCAG 2.2 A and AA) | No violations on 25 screens and states |
 | Real language packs | **None yet** |
@@ -72,6 +74,7 @@ how does a patient explain where it hurts, or understand when to come back?
   pregnancy…); what to confirm with an interpreter. It is labeled "Assisted
   communication, not a diagnosis".
 - An exit card with drawings and a QR code.
+- It installs on the phone like an app (a button on Android; the share menu on iPhone), which helps the phone keep the saved packs.
 
 **In the recording studio** (needs internet)
 
@@ -106,11 +109,11 @@ how does a patient explain where it hurts, or understand when to come back?
   saved.
 - FastAPI and SQLite on the server; audio is Opus in an Ogg container.
 - Strict Content Security Policy; nothing is loaded from other servers.
-- Tests: 147 for the server (pytest), 13 for the app logic (node) and 15 in a
+- Tests: 147 for the server (pytest), 13 for the app logic (node) and 16 in a
   real browser (Playwright), including full airplane mode, audio playback,
   the summary, usage counters that store nothing identifiable, accessibility,
   a first load on simulated 3G and the whole studio flow with a fake
-  microphone.
+  microphone. GitHub Actions runs all of them on every change.
 
 ## Try it locally
 

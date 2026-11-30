@@ -78,6 +78,7 @@ export const app = {
   patientMode: false,
   session: core.newSession(),
   card: { ids: [], days: 0 },
+  installPrompt: null,
 
   go(hash) {
     if (location.hash === hash) render();
@@ -288,6 +289,23 @@ async function goOnline() {
   flushOutbox();
 }
 
+/** Chrome avisa cuando la app se puede instalar: se guarda el aviso para el
+    botón «Instalar Nepantla» de Paquetes de lengua, en vez de su barrita. */
+function watchInstall() {
+  const refresh = () => {
+    if ((location.hash || "#/") === "#/paquetes") render();
+  };
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    app.installPrompt = event;
+    refresh();
+  });
+  window.addEventListener("appinstalled", () => {
+    app.installPrompt = null;
+    refresh();
+  });
+}
+
 function watchNetwork() {
   window.addEventListener("online", () => {
     app.online = true;
@@ -366,6 +384,7 @@ async function boot() {
   await app.reloadPacks();
   window.addEventListener("hashchange", render);
   watchNetwork();
+  watchInstall();
   watchIdle();
   await render();
   registerServiceWorker();

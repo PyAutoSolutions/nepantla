@@ -442,3 +442,31 @@ def test_primera_carga_en_red_3g(browser, server):
     assert seconds < 5, f"La primera pantalla tardó {seconds:.1f} s en 3G"
     assert device.problems == []
     device.close()
+
+
+def test_instalar_la_app_en_el_telefono(phone):
+    """Con un paquete guardado, Paquetes de lengua ofrece instalar la app: el
+    botón de Chrome cuando el navegador lo permite y, si no, cómo hacerlo."""
+    page = phone.open("#/paquetes")
+    assert page.locator(".instalar").count() == 0  # sin paquetes, no estorba
+    phone.save_pack(A)
+    phone.go("#/")
+    phone.go("#/paquetes")
+    assert "elija instalar la app" in page.inner_text(".instalar")
+    # Chrome avisa que se puede instalar: aparece su botón y abre el aviso.
+    page.evaluate(
+        """() => {
+            const offer = new Event('beforeinstallprompt', { cancelable: true });
+            offer.prompt = () => { window.__pidioInstalar = true; return Promise.resolve(); };
+            offer.userChoice = Promise.resolve({ outcome: 'accepted' });
+            window.dispatchEvent(offer);
+        }"""
+    )
+    page.get_by_role("button", name="Instalar Nepantla").click()
+    phone.wait_until(lambda: page.evaluate("window.__pidioInstalar === true"), message="no abrió el aviso de instalar")
+    # En iPhone no hay botón: se explica con el menú de compartir.
+    iphone = phone.new_page()
+    iphone.add_init_script("Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Mobile/15E148 Safari/604.1' })")
+    phone.open("#/paquetes", page=iphone)
+    iphone.locator(".instalar").wait_for()
+    assert "menú de compartir" in iphone.inner_text(".instalar")

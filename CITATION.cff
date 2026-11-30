@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "Si usas Nepantla en un trabajo, cítalo así."
+title: "Nepantla: app web sin internet para la comunicación en salud con hablantes de lenguas indígenas"
+type: software
+authors:
+  - given-names: "Gabriel Enrique"
+    family-names: "Hernández Vallejo"
+repository-code: "https://github.com/PyAutoSolutions/nepantla"
+url: "https://pyautosolutions.github.io/nepantla/"
+license: MIT
+abstract: >-
+  App web gratuita y de código abierto que funciona sin internet para que una
+  persona que habla una lengua indígena de México y el personal de salud se
+  entiendan en lo básico durante una consulta. Usa solo audios grabados y
+  revisados por hablantes, dibujos a color, un mapa del cuerpo y una escala de
+  dolor; no usa inteligencia artificial generativa ni reconocimiento de voz, y
+  no guarda datos de pacientes. Prototipo con audio de prueba: todavía no se
+  usa con pacientes.
+keywords:
+  - lenguas indígenas
+  - salud intercultural
+  - comunicación en salud
+  - accesibilidad
+  - aplicación web progresiva
+  - sin internet
+  - México

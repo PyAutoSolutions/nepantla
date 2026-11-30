@@ -19,6 +19,16 @@ repositorio y está en esta lista.
 
 La licencia del código **no cubre las voces**. Ver `docs/GOVERNANCE.md`.
 
+### Alcance del archivo `LICENSE`
+
+El archivo `LICENSE` (MIT) cubre el **código** de Nepantla. No cubre las
+voces: cada paquete de lengua pertenece a quien lo grabó y a su comunidad, y
+lleva su propia licencia en su archivo `LICENSE.txt` y en su ficha. Las
+frases en español y los dibujos de Nepantla se comparten con CC BY 4.0, y
+cada material de terceros conserva la licencia de esta lista. (Esta nota
+vivía al final de `LICENSE`; se movió aquí para que GitHub reconozca la
+licencia MIT del código.)
+
 Cómo atribuir en una sola línea: «Dibujos de Nepantla (CC BY 4.0), con
 ilustraciones modificadas de Servier Medical Art (CC BY 3.0) y DBCLS TogoTV
 (CC BY 4.0); iconos de Fluent UI System Icons de Microsoft (MIT)».
